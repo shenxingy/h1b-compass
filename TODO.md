@@ -1,5 +1,13 @@
 # H1B Compass — Feature Roadmap
 
+## Completed 2026-07-27
+
+- Updated DOL OFLC wages to July 2026–June 2027
+- Expanded from 12 hand-written tech labels to 846 official SOC occupations
+- Added lazy per-occupation loading, official-group search, and technology,
+  environment/energy, and finance/economics shortcuts
+- Applied revised HUD FY2026 FMRs and upgraded Census boundaries to 2025
+
 ## Features in Progress
 
 ### P0 · Global Header MSA Search

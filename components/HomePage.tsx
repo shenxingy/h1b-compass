@@ -9,7 +9,13 @@ import { SearchBox } from "@/components/SearchBox";
 import type { MsaOption } from "@/components/SearchBox";
 import { useWageData } from "@/hooks/useWageData";
 import { useRentData } from "@/hooks/useRentData";
-import { DEFAULT_ORIGIN, DEFAULT_RADIUS_MILES, LOTTERY_WEIGHTS, ORIGIN_CITIES } from "@/lib/constants";
+import {
+  DEFAULT_ORIGIN,
+  DEFAULT_RADIUS_MILES,
+  DEFAULT_SOC_CODE,
+  LOTTERY_WEIGHTS,
+  ORIGIN_CITIES,
+} from "@/lib/constants";
 import type { BedroomCount, Filters, MsaResult, WageLevel } from "@/lib/types";
 import { getFmr, getLotteryLevel, haversineDistance, getCentroid, parseState, shortName } from "@/lib/utils";
 
@@ -28,7 +34,7 @@ const defaultCoords = ORIGIN_CITIES[DEFAULT_ORIGIN];
 
 const queryParams = {
   salary:  parseAsInteger.withDefault(110000),
-  soc:     parseAsString.withDefault("15-1252"),
+  soc:     parseAsString.withDefault(DEFAULT_SOC_CODE),
   level:   parseAsString.withDefault("L2"),
   q:       parseAsBoolean.withDefault(false),
   drive:   parseAsBoolean.withDefault(false),
@@ -44,8 +50,17 @@ const queryParams = {
 
 export default function HomePage() {
   const [params, setParams] = useQueryStates(queryParams, { shallow: true });
-  const { wages, geojson, loading, error } = useWageData();
+  const {
+    wages,
+    catalog,
+    geojson,
+    resolvedSocCode,
+    loading,
+    wageLoading,
+    error,
+  } = useWageData(params.soc);
   const { rent, loading: rentLoading } = useRentData();
+  const dataLoading = loading || wageLoading || !wages;
 
   // Transient UI state: which MSA is focused (search jump)
   const [focusMsaCode, setFocusMsaCode] = useState<string | null>(null);
@@ -54,7 +69,7 @@ export default function HomePage() {
 
   const filters: Filters = {
     salary:       params.salary,
-    socCode:      params.soc,
+    socCode:      resolvedSocCode,
     wageLevel:    params.level as WageLevel,
     qualifyingOnly: params.q,
     showDriveZone:  params.drive,
@@ -185,7 +200,7 @@ export default function HomePage() {
             </span>
           )}
           <span className="text-xs text-gray-400 hidden md:block">
-            DOL OFLC 7/2025–6/2026
+            DOL OFLC 7/2026–6/2027
           </span>
           <button
             onClick={copyLink}
@@ -212,7 +227,7 @@ export default function HomePage() {
 
         {/* Map — shown first (top) on mobile, right side on desktop */}
         <main className="h-[42dvh] flex-shrink-0 md:h-auto md:flex-1 md:order-2 relative">
-          {!loading && !error && wages && geojson ? (
+          {!dataLoading && !error && geojson ? (
             <Map
               geojson={geojson}
               wages={wages}
@@ -231,7 +246,7 @@ export default function HomePage() {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400 text-sm">
-              {loading ? "Loading..." : error ? "Data error — check sidebar" : ""}
+              {error ? "Data error — check sidebar" : dataLoading ? "Loading occupation wages..." : ""}
             </div>
           )}
         </main>
@@ -242,7 +257,7 @@ export default function HomePage() {
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
               <strong>Error loading data:</strong> {error}
             </div>
-          ) : loading ? (
+          ) : loading || !catalog ? (
             <div className="flex items-center justify-center h-24 text-gray-400 text-sm">
               Loading data...
             </div>
@@ -252,11 +267,12 @@ export default function HomePage() {
               onChange={handleFiltersChange}
               qualifyingCount={qualifyingCount}
               totalCount={allResults.length}
+              occupationCatalog={catalog}
               rentLoading={rentLoading}
             />
           )}
 
-          {!loading && !error && (
+          {!dataLoading && !error && (
             <ResultsList
               results={displayResults}
               salary={filters.salary}

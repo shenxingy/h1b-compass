@@ -19,14 +19,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: "H1B Prevailing Wage Map — Find Your Best Worksite | H1B Compass",
   description:
-    "Free interactive map of DOL prevailing wages across 380+ US metro areas. Compare H1B wage levels, calculate surplus, and find the optimal worksite for your salary.",
+    "Free interactive map of 2026–27 DOL prevailing wages across 393 US metro areas and 846 occupations.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "H1B Prevailing Wage Map — Find Your Best Worksite",
     description:
-      "Free interactive map of DOL prevailing wages across 380+ US metro areas. Compare wage levels, calculate surplus, and find the best H1B worksite.",
+      "Compare 2026–27 DOL prevailing wages across 393 US metro areas and 846 occupations.",
     type: "website",
     url: BASE_URL,
     siteName: "H1B Compass",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "H1B Compass — interactive prevailing wage map covering 380+ US metro areas",
+        alt: "H1B Compass — prevailing wages for 846 occupations across 393 US metro areas",
       },
     ],
   },
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "H1B Prevailing Wage Map | H1B Compass",
     description:
-      "Compare DOL prevailing wages across 380+ US metro areas. Find the best H1B worksite for your salary.",
+      "Compare 2026–27 DOL prevailing wages across 393 US metro areas and 846 occupations.",
     images: ["/og.png"],
   },
   keywords: [
@@ -76,7 +76,7 @@ const jsonLd = {
       name: "H1B Compass",
       url: BASE_URL,
       description:
-        "Free interactive map of DOL prevailing wages across 380+ US metro areas. Helps H1B visa applicants and sponsoring employers find optimal worksites.",
+        "Free interactive map of 2026–27 DOL prevailing wages across 393 US metro areas and 846 occupations.",
       applicationCategory: "UtilityApplication",
       operatingSystem: "Any",
       offers: {
@@ -86,7 +86,8 @@ const jsonLd = {
       },
       featureList: [
         "Interactive choropleth wage map",
-        "12 tech job categories (SOC codes)",
+        "846 official occupation categories (SOC codes)",
+        "Technology, environment, and finance shortcuts",
         "4 wage levels (L1-L4)",
         "Drive zone radius filter",
         "HUD Fair Market Rent overlay",
@@ -98,10 +99,10 @@ const jsonLd = {
       "@type": "Dataset",
       name: "DOL OFLC Prevailing Wages by Metro Area",
       description:
-        "Prevailing wage data from the Department of Labor Office of Foreign Labor Certification, covering 380+ US Metropolitan Statistical Areas across 12 tech occupation codes and 4 wage levels.",
+        "2026–27 prevailing wage data from the Department of Labor Office of Foreign Labor Certification, covering 393 US Metropolitan Statistical Areas across 846 occupations and 4 wage levels.",
       url: BASE_URL,
       license: "https://www.usa.gov/government-copyright",
-      temporalCoverage: "2025-07/2026-06",
+      temporalCoverage: "2026-07/2027-06",
       spatialCoverage: {
         "@type": "Place",
         name: "United States",
@@ -130,7 +131,7 @@ const jsonLd = {
           name: "What data does H1B Compass use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) prevailing wage dataset for July 2025 through June 2026, which is derived from BLS OEWS survey data. Rent data comes from HUD FY2026 Fair Market Rents. Metro area boundaries are US Census Bureau CBSA shapefiles.",
+            text: "Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) dataset for July 2026 through June 2027, derived from BLS OEWS survey data. Rent data comes from revised HUD FY2026 Fair Market Rents, and metro boundaries come from 2025 US Census CBSA files.",
           },
         },
         {
@@ -138,7 +139,7 @@ const jsonLd = {
           name: "How often is the data updated?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "The DOL publishes new prevailing wage data annually, typically effective July 1. H1B Compass updates its dataset each year to reflect the latest wage determinations. The current dataset covers the July 2025 to June 2026 prevailing wage period.",
+            text: "The DOL publishes new prevailing wage data annually, typically effective July 1. The current H1B Compass dataset covers July 2026 through June 2027.",
           },
         },
         {

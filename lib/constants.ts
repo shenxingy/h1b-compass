@@ -1,21 +1,8 @@
 import type { WageLevel } from "./types";
 
-// ─── SOC Codes ───────────────────────────────────────────────────────────────
+// ─── Occupations ─────────────────────────────────────────────────────────────
 
-export const SOC_CODES: Record<string, string> = {
-  "15-1252": "Software Developer",
-  "15-2051": "Data Scientist / AI Engineer",
-  "15-1212": "Security Engineer",
-  "15-1243": "Data Engineer / DB Architect",
-  "15-1244": "DevOps / SRE",
-  "15-1241": "Network / Infrastructure",
-  "15-1255": "Frontend / Web Developer",
-  "17-2061": "Hardware Engineer",
-  "15-1299": "Compiler / Platform Eng",
-  "15-2041": "Data Analyst",
-  "15-1211": "Systems Analyst",
-  "15-1251": "Computer Programmer",
-};
+export const DEFAULT_SOC_CODE = "15-1252";
 
 // ─── Wage Level Labels ───────────────────────────────────────────────────────
 

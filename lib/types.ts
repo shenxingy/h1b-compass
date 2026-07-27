@@ -9,12 +9,47 @@ export interface MsaWages {
   L2: number;
   L3: number;
   L4: number;
-  area_title: string;
-  soc_title: string;
 }
 
-/** wages.json shape: { msaCode: { socCode: MsaWages } } */
+/** Client shape after loading one public/data/wages/{socCode}.json file. */
 export type WagesData = Record<string, Record<string, MsaWages>>;
+export type OccupationWages = Record<string, MsaWages>;
+
+export interface Occupation {
+  code: string;
+  title: string;
+  groupCode: string;
+  areaCount: number;
+  aliases?: string[];
+}
+
+export interface OccupationGroup {
+  code: string;
+  title: string;
+}
+
+export interface OccupationCollection {
+  id: string;
+  title: string;
+  codes: string[];
+}
+
+export interface OccupationCatalog {
+  meta: {
+    wageYear: string;
+    validFrom: string;
+    validThrough: string;
+    updatedOn: string;
+    socVersion: string;
+    sourceUrl: string;
+    occupationCount: number;
+    areaCount: number;
+    excludedOccupationCodes: string[];
+  };
+  groups: OccupationGroup[];
+  collections: OccupationCollection[];
+  occupations: Occupation[];
+}
 
 /** rent.json shape: { cbsaCode: { area_name, fmr_0–fmr_4, metro } } */
 export interface MsaRent {

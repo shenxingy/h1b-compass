@@ -1,5 +1,5 @@
 # H1B Compass
-> Free interactive tool for exploring DOL prevailing wages across 380+ US metro areas (MSAs). Helps H1B visa applicants and sponsoring employers find optimal worksites by comparing salary against prevailing wage requirements.
+> Free interactive tool for exploring 2026–27 DOL prevailing wages across 393 US metro areas and 846 official occupations.
 
 ## Features
 - [Wage Map](https://h1b-compass.vercel.app/): Interactive choropleth map showing wage surplus/deficit by metro area
@@ -7,7 +7,8 @@
 - [About & Methodology](https://h1b-compass.vercel.app/about): Data sources and methodology
 
 ## Capabilities
-- Filter by 12 tech job categories (SOC codes) including Software Developer, Data Scientist, DevOps/SRE
+- Search 846 official SOC occupations across 22 civilian occupational groups
+- Browse Technology, Environment & Energy, and Finance & Economics shortcuts
 - Compare 4 wage levels: L1 (17th percentile) through L4 (67th percentile)
 - Drive zone radius filter from 14 major US cities
 - HUD FY2026 Fair Market Rent overlay with net surplus calculation
@@ -19,10 +20,10 @@
 - H1B visa requires the employer to pay at or above the prevailing wage for the worksite location
 - Prevailing wages vary significantly by metro area — the same job can have a $40K+ difference between cities
 - USCIS FY2027 introduces wage-weighted lottery: Level 4 wages get 4x selection weight vs Level 1
-- Data covers 380+ Metropolitan Statistical Areas across all 50 states
+- Data covers 393 Metropolitan Statistical Areas across all 50 states
 
 ## Data Sources
-- DOL OFLC Prevailing Wages (July 2025 — June 2026)
+- DOL OFLC Prevailing Wages (July 2026 — June 2027)
 - BLS Occupational Employment and Wage Statistics (OEWS)
-- HUD FY2026 Fair Market Rents
+- HUD FY2026 Fair Market Rents, including May 2026 revisions
 - USCIS FY2027 wage-weighted lottery rule (February 2026)

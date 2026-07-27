@@ -8,7 +8,7 @@ Interactive choropleth map for exploring H1B prevailing wages across US metro ar
 - **UI**: React 19, Tailwind v4, `@base-ui/react` (headless Select/Slider/Button)
 - **Map**: Leaflet 1.9 (dynamically imported, SSR disabled)
 - **State**: `nuqs` for URL query params; local `useState` for slider buffering
-- **Data**: Static JSON/GeoJSON served from `public/data/`
+- **Data**: Static catalog + lazy-loaded JSON/GeoJSON served from `public/data/`
 - **Deploy**: Vercel
 
 ## Project Structure
@@ -21,13 +21,14 @@ components/       React components
   ResultsList.tsx Sorted MSA table with CSV export
   HomePage.tsx    Layout + URL state + data wiring
 hooks/
-  useWageData.ts  Fetches wages.json + msas.geojson on mount
+  useWageData.ts  Fetches catalog/boundaries + selected SOC wage file with cache
 lib/
-  constants.ts    SOC codes, wage levels, origin cities, color stops, map config
+  constants.ts    Defaults, wage levels, origin cities, color stops, map config
   types.ts        TypeScript types (Filters, MsaResult, MsaWages, etc.)
   utils.ts        getColor, haversine, centroid, formatCurrency, parseState
 public/data/
-  wages.json      DOL OFLC prevailing wages by MSA + SOC code
+  occupations.json Generated official SOC catalog and data-version metadata
+  wages/          One DOL OFLC wage JSON file per SOC code (lazy-loaded)
   msas.geojson    US MSA boundaries (GeoJSON FeatureCollection)
 scripts/          Python data pipeline (fetch_bls.py, fetch_boundaries.py)
 ```
@@ -73,7 +74,7 @@ label-activation synthesized click (which would double-fire onChange).
 - Don't add `modal={true}` or remove `modal={false}` from Select components (breaks mobile)
 - Don't use `h-screen` — use `h-dvh` to avoid iOS Safari address bar issues
 - Don't make the drive zone circle `interactive: true`
-- Don't commit `public/data/` files (wages.json, msas.geojson) — they are large; regenerate with scripts
+- Don't hand-edit generated `public/data/` files; regenerate them with the scripts
 
 ## Auto-Promoted Rules
 <!-- Promoted from .claude/corrections/rules.md via /audit. -->

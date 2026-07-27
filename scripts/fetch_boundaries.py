@@ -3,7 +3,7 @@
 Fetch Census CBSA cartographic boundary GeoJSON (simplified) and save as msas.geojson.
 
 Source: Census Cartographic Boundary Files (CBSA, 1:5M scale for compact size)
-  https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_cbsa_5m.zip
+  https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_cbsa_5m.zip
 
 Output: public/data/msas.geojson
   GeoJSON FeatureCollection with properties: CBSAFP (5-digit code), NAME, NAMELSAD
@@ -20,7 +20,7 @@ from pathlib import Path
 OUTPUT_PATH = Path(__file__).parent.parent / "public" / "data" / "msas.geojson"
 
 # 1:5M scale CBSA shapefile (compact, ~3MB zip)
-CBSA_URL = "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_cbsa_5m.zip"
+CBSA_URL = "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_cbsa_5m.zip"
 
 
 def check_fiona():

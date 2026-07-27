@@ -3,7 +3,7 @@
 Fetch HUD FY2026 Fair Market Rents and produce rent.json.
 
 Source: HUD Exchange FY26 FMR County Level Data
-  https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx
+  https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs_revised.xlsx
 
 Output: public/data/rent.json
   { cbsaCode: { area_name, fmr_0, fmr_1, fmr_2, fmr_3, fmr_4, metro } }
@@ -12,14 +12,14 @@ The hud_area_code field encodes the 5-digit CBSA code:
   METROnnnnnMnnnnn  → metro CBSA nnnnn
   NCNTYnnnnnNnnnnn  → non-metro county (skip, no CBSA)
 
-For MSAs with multiple counties we take the MAX 2BR FMR (most conservative
-housing cost estimate for the metro area).
+For MSAs with multiple counties we take the maximum FMR for each bedroom count
+(the most conservative housing cost estimate for the metro area).
 """
 
+import argparse
 import io
 import json
 import re
-import zipfile
 from pathlib import Path
 
 import requests
@@ -28,7 +28,7 @@ import openpyxl
 # ─── Config ───────────────────────────────────────────────────────────────────
 
 OUTPUT_PATH = Path(__file__).parent.parent / "public" / "data" / "rent.json"
-FMR_URL = "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs.xlsx"
+FMR_URL = "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs_revised.xlsx"
 
 
 def extract_cbsa(code: str) -> str | None:
@@ -41,12 +41,36 @@ def extract_cbsa(code: str) -> str | None:
 
 
 def main() -> None:
-    print(f"Downloading FY26 FMR data from {FMR_URL}...")
-    resp = requests.get(FMR_URL, timeout=60, headers={"User-Agent": "h1b-compass/1.0"})
-    resp.raise_for_status()
-    print(f"Downloaded {len(resp.content) / 1024:.0f} KB")
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--input",
+        type=Path,
+        help="Use a manually downloaded FY26_FMRs_revised.xlsx file",
+    )
+    args = parser.parse_args()
 
-    wb = openpyxl.load_workbook(io.BytesIO(resp.content), read_only=True, data_only=True)
+    if args.input:
+        workbook_bytes = args.input.read_bytes()
+        print(f"Reading revised FY26 FMR data from {args.input}...")
+    else:
+        print(f"Downloading revised FY26 FMR data from {FMR_URL}...")
+        resp = requests.get(
+            FMR_URL,
+            timeout=60,
+            headers={"User-Agent": "h1b-compass/2.0"},
+        )
+        resp.raise_for_status()
+        workbook_bytes = resp.content
+        if not workbook_bytes:
+            raise RuntimeError(
+                "HUD returned an empty response. Download FY26_FMRs_revised.xlsx "
+                "in a browser and rerun with --input /path/to/file."
+            )
+        print(f"Downloaded {len(workbook_bytes) / 1024:.0f} KB")
+
+    wb = openpyxl.load_workbook(
+        io.BytesIO(workbook_bytes), read_only=True, data_only=True
+    )
     ws = wb["FY26_FMRs"]
 
     # Aggregate: cbsa → dict of all FMR bedroom types + area_name + metro
@@ -60,7 +84,7 @@ def main() -> None:
             header = row
             continue
 
-        if len(row) < 13:
+        if len(row) < 14:
             continue
 
         hud_code = str(row[2]) if row[2] else ""

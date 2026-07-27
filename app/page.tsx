@@ -19,12 +19,12 @@ export default function Page() {
           <h2 className="text-2xl font-bold mb-4">H1B Compass — H1B Prevailing Wage Map</h2>
           <p className="mb-4">
             H1B Compass is a free interactive tool for exploring DOL prevailing wages
-            across 380+ US metro areas. It helps H1B visa applicants and sponsoring
+            across 393 US metro areas. It helps H1B visa applicants and sponsoring
             employers find optimal worksites by comparing salary against prevailing wage
             requirements.
           </p>
           <p className="mb-4">
-            Features include filtering by 12 tech job categories, 4 wage levels (L1-L4),
+            Features include searching 846 official occupation categories, 4 wage levels (L1-L4),
             drive zone radius, and HUD Fair Market Rent overlay. The tool displays the
             FY2027 wage-weighted H1B lottery multipliers and supports CSV export.
           </p>

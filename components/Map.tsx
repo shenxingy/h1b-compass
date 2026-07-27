@@ -55,10 +55,10 @@ export function Map({
 
     async function init() {
       const L = (await import("leaflet")).default;
-      const container = containerRef.current!;
+      const container = containerRef.current;
+      if (!container || destroyed) return;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((container as any)._leaflet_id) return;
-      if (destroyed) return;
 
       const map = L.map(container, {
         center: MAP_CENTER,

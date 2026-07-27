@@ -20,7 +20,7 @@ export function StaticContent() {
             Metropolitan Statistical Areas (MSAs). The same Software Developer role can have
             a prevailing wage difference of over $40,000 between high-cost metros like San
             Francisco and lower-cost areas like Des Moines. H1B Compass visualizes these
-            differences across 380+ metro areas so applicants and employers can identify
+            differences across 393 metro areas so applicants and employers can identify
             worksites where a given salary provides the greatest margin above the prevailing
             wage requirement.
           </p>
@@ -98,8 +98,8 @@ export function StaticContent() {
             </li>
             <li>
               <strong>Select your job category</strong> — Choose the SOC code that matches
-              your occupation. H1B Compass covers 12 tech categories including Software
-              Developer, Data Scientist, Security Engineer, and DevOps/SRE.
+              your occupation. H1B Compass covers 846 official SOC occupations and
+              provides shortcuts for technology, environment and energy, and finance.
             </li>
             <li>
               <strong>Compare wage levels</strong> — Check whether your salary qualifies
@@ -138,7 +138,7 @@ export function StaticContent() {
               </h3>
               <p className="text-gray-700 leading-relaxed mt-1">
                 Prevailing wages come from the DOL Office of Foreign Labor Certification
-                (OFLC) prevailing wage dataset for July 2025 through June 2026, which is
+                (OFLC) prevailing wage dataset for July 2026 through June 2027, which is
                 derived from BLS OEWS survey data. Rent data comes from HUD FY2026 Fair
                 Market Rents. Metro area boundaries are US Census Bureau CBSA shapefiles.
               </p>
@@ -151,7 +151,7 @@ export function StaticContent() {
               <p className="text-gray-700 leading-relaxed mt-1">
                 The DOL publishes new prevailing wage data annually, typically effective
                 July 1. H1B Compass updates its dataset each year to reflect the latest
-                wage determinations. The current dataset covers the July 2025 to June 2026
+                wage determinations. The current dataset covers the July 2026 to June 2027
                 prevailing wage period.
               </p>
             </div>
@@ -216,7 +216,7 @@ export function StaticContent() {
             <li>
               <strong>Prevailing Wages:</strong>{" "}
               U.S. Department of Labor, Office of Foreign Labor Certification (OFLC)
-              — Prevailing Wage Determinations, July 2025 through June 2026
+              — Prevailing Wage Determinations, July 2026 through June 2027
             </li>
             <li>
               <strong>Occupation Wages:</strong>{" "}

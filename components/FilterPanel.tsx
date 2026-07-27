@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ORIGIN_CITIES, SOC_CODES, WAGE_LEVEL_LABELS } from "@/lib/constants";
-import type { BedroomCount, Filters, WageLevel } from "@/lib/types";
+import { ORIGIN_CITIES, WAGE_LEVEL_LABELS } from "@/lib/constants";
+import type { BedroomCount, Filters, OccupationCatalog, WageLevel } from "@/lib/types";
 import { bedroomLabel, formatCurrency } from "@/lib/utils";
+import { OccupationPicker } from "@/components/OccupationPicker";
 import {
   Select,
   SelectContent,
@@ -19,10 +20,18 @@ interface Props {
   onChange: (f: Filters) => void;
   qualifyingCount: number;
   totalCount: number;
+  occupationCatalog: OccupationCatalog;
   rentLoading?: boolean;
 }
 
-export function FilterPanel({ filters, onChange, qualifyingCount, totalCount, rentLoading }: Props) {
+export function FilterPanel({
+  filters,
+  onChange,
+  qualifyingCount,
+  totalCount,
+  occupationCatalog,
+  rentLoading,
+}: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [localSalary, setLocalSalary] = useState(filters.salary);
   const [localRadius, setLocalRadius] = useState(filters.radiusMiles);
@@ -86,7 +95,9 @@ export function FilterPanel({ filters, onChange, qualifyingCount, totalCount, re
             {formatCurrency(filters.salary)}
           </span>
           <span className="text-xs bg-gray-100 rounded-full px-2.5 py-1 text-gray-600">
-            {SOC_CODES[filters.socCode]?.split(" ")[0]}
+            {occupationCatalog.occupations
+              .find((occupation) => occupation.code === filters.socCode)
+              ?.title.split(" ")[0]}
           </span>
           <span className="text-xs bg-gray-100 rounded-full px-2.5 py-1 text-gray-600">
             {filters.wageLevel}
@@ -122,19 +133,15 @@ export function FilterPanel({ filters, onChange, qualifyingCount, totalCount, re
 
       {/* SOC Code */}
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-gray-700">Job Category</label>
-        <Select value={filters.socCode} onValueChange={(v) => v && set("socCode", v)} modal={false}>
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(SOC_CODES).map(([code, label]) => (
-              <SelectItem key={code} value={code}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <label className="text-sm font-medium text-gray-700">Occupation</label>
+        <OccupationPicker
+          catalog={occupationCatalog}
+          value={filters.socCode}
+          onChange={(socCode) => set("socCode", socCode)}
+        />
+        <p className="text-xs text-gray-400">
+          {occupationCatalog.meta.occupationCount} official OFLC occupations
+        </p>
       </div>
 
       {/* Wage Level */}

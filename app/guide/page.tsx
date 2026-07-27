@@ -254,7 +254,7 @@ export default function GuidePage() {
             </h2>
             <p className="text-gray-600">
               Use the interactive map to compare prevailing wages, lottery multipliers,
-              and cost of living across 380+ metro areas.
+              and cost of living across 393 metro areas.
             </p>
             <Link
               href="/"

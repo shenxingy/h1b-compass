@@ -11,7 +11,7 @@ export function Footer() {
           <div>
             <p className="font-semibold text-gray-900">H1B Compass</p>
             <p className="text-gray-500 mt-1">
-              Free interactive H1B prevailing wage map covering 380+ US metro areas.
+              Free prevailing wage map covering 393 US metro areas and 846 occupations.
             </p>
           </div>
 
@@ -46,7 +46,7 @@ export function Footer() {
           <div>
             <p className="font-semibold text-gray-700 mb-2">Data Sources</p>
             <ul className="space-y-1.5 text-gray-500">
-              <li>DOL OFLC Prevailing Wages (Jul 2025 — Jun 2026)</li>
+              <li>DOL OFLC Prevailing Wages (Jul 2026 — Jun 2027)</li>
               <li>BLS OEWS Wage Survey</li>
               <li>HUD FY2026 Fair Market Rents</li>
             </ul>
@@ -54,8 +54,8 @@ export function Footer() {
         </div>
 
         <div className="border-t border-gray-200 mt-6 pt-4 text-xs text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
-          <span>Last updated: July 2025</span>
-          <span>Data period: July 2025 — June 2026</span>
+          <span>Last updated: July 2026</span>
+          <span>Data period: July 2026 — June 2027</span>
           <span>
             This tool is for informational purposes only and does not constitute legal advice.
           </span>

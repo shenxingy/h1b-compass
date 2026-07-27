@@ -8,15 +8,41 @@ Enter your salary, pick your job category and wage level, and instantly see whic
 
 ## Data
 
-- **Wages**: DOL OFLC prevailing wage database (July 2025 – June 2026)
-- **Boundaries**: US Census CBSA GeoJSON
+- **Wages**: DOL OFLC prevailing wage database (July 2026 – June 2027)
+- **Occupations**: 846 official SOC occupations with complete L1–L4 wages
+- **Boundaries**: 2025 US Census CBSA GeoJSON
+- **Rent**: HUD FY2026 Fair Market Rents, including May 2026 revisions
 
-Data files are not committed (large generated outputs). Generate them before running the dev server:
+The generated data files are committed so production builds are reproducible.
+Regenerate them when refreshing an upstream source:
 
 ```bash
-pip install requests        # fiona or pyshp recommended for boundaries
+pip install requests openpyxl pyshp
 python scripts/fetch_bls.py
+python scripts/fetch_fmr.py
 python scripts/fetch_boundaries.py
+```
+
+If HUD's download firewall returns an empty response, download
+`FY26_FMRs_revised.xlsx` in a browser and run
+`python scripts/fetch_fmr.py --input /path/to/FY26_FMRs_revised.xlsx`.
+
+The wage pipeline generates a compact catalog plus one lazy-loaded file per
+occupation:
+
+```mermaid
+graph LR
+  A[OFLC 2026-27 ZIP] --> B[fetch_bls.py]
+  B --> C[occupations.json]
+  B --> D[wages/SOC.json]
+  E[HUD FY2026 revised XLSX] --> F[fetch_fmr.py]
+  F --> G[rent.json]
+  H[Census 2025 CBSA ZIP] --> I[fetch_boundaries.py]
+  I --> J[msas.geojson]
+  C --> K[Next.js client]
+  D --> K
+  G --> K
+  J --> K
 ```
 
 ## Dev

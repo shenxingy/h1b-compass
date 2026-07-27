@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "H1B Compass",
     short_name: "H1B Compass",
     description:
-      "Free interactive map of DOL prevailing wages across 380+ US metro areas. Compare H1B wage levels and find the optimal worksite.",
+      "Free interactive map of DOL prevailing wages across 393 US metro areas and 846 occupations.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

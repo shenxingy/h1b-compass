@@ -69,7 +69,7 @@ export default function AboutPage() {
             <h2 className="text-2xl font-bold text-gray-900">What Is H1B Compass?</h2>
             <p className="text-gray-700 leading-relaxed">
               H1B Compass is a free, open-source interactive tool that visualizes DOL
-              prevailing wages across 380+ US Metropolitan Statistical Areas (MSAs). It
+              prevailing wages across 393 US Metropolitan Statistical Areas (MSAs). It
               helps H1B visa applicants and sponsoring employers compare wage requirements
               by location, identify worksites where a given salary provides the most
               favorable margin, and understand how worksite choice affects H1B lottery
@@ -99,8 +99,8 @@ export default function AboutPage() {
             </h3>
             <p className="text-gray-700 leading-relaxed">
               Prevailing wages are sourced from the U.S. Department of Labor, Office of
-              Foreign Labor Certification (OFLC). The current dataset covers the July 2025
-              through June 2026 prevailing wage period. These wages are derived from the
+              Foreign Labor Certification (OFLC). The current dataset covers the July 2026
+              through June 2027 prevailing wage period. These wages are derived from the
               Bureau of Labor Statistics (BLS) Occupational Employment and Wage Statistics
               (OEWS) annual survey, which collects wage data from approximately 1.1 million
               establishments across all 50 states.
@@ -117,7 +117,8 @@ export default function AboutPage() {
             </h3>
             <p className="text-gray-700 leading-relaxed">
               Rent data comes from the U.S. Department of Housing and Urban Development
-              (HUD) FY2026 Fair Market Rent (FMR) estimates. FMRs represent the 40th
+              (HUD) FY2026 Fair Market Rent (FMR) estimates, including revisions effective
+              May 21, 2026. FMRs represent the 40th
               percentile of gross rents (including utilities) for standard-quality rental
               units in each metro area. H1B Compass provides FMR data for studio through
               4-bedroom units, enabling net surplus calculations that account for housing
@@ -128,8 +129,9 @@ export default function AboutPage() {
               Geographic Boundaries
             </h3>
             <p className="text-gray-700 leading-relaxed">
-              Metro area boundaries (GeoJSON polygons) are sourced from U.S. Census Bureau
-              Core Based Statistical Area (CBSA) TIGER/Line shapefiles. Each MSA is
+              Metro area boundaries (GeoJSON polygons) are sourced from the 2025 U.S.
+              Census Bureau Core Based Statistical Area (CBSA) cartographic boundary
+              files. Each MSA is
               identified by its CBSA FIPS code, which links the geographic boundaries to
               the corresponding wage and rent data.
             </p>
@@ -191,40 +193,18 @@ export default function AboutPage() {
               Supported Job Categories
             </h2>
             <p className="text-gray-700 leading-relaxed">
-              H1B Compass covers 12 technology occupation codes from the Standard
-              Occupational Classification (SOC) system:
+              H1B Compass covers 846 occupations with complete Level 1–4 wages from the
+              official 2018 Standard Occupational Classification (SOC) catalog. The
+              searchable occupation picker spans all 22 civilian major groups and includes
+              shortcuts for technology, environment and energy, and finance and economics.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse border border-gray-200 rounded-lg">
-                <thead>
-                  <tr className="bg-gray-50">
-                    <th className="text-left px-4 py-3 border-b border-gray-200 font-semibold text-gray-700">SOC Code</th>
-                    <th className="text-left px-4 py-3 border-b border-gray-200 font-semibold text-gray-700">Job Title</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600">
-                  {[
-                    ["15-1252", "Software Developer"],
-                    ["15-2051", "Data Scientist / AI Engineer"],
-                    ["15-1212", "Security Engineer"],
-                    ["15-1243", "Data Engineer / DB Architect"],
-                    ["15-1244", "DevOps / SRE"],
-                    ["15-1241", "Network / Infrastructure"],
-                    ["15-1255", "Frontend / Web Developer"],
-                    ["17-2061", "Hardware Engineer"],
-                    ["15-1299", "Compiler / Platform Eng"],
-                    ["15-2041", "Data Analyst"],
-                    ["15-1211", "Systems Analyst"],
-                    ["15-1251", "Computer Programmer"],
-                  ].map(([code, title], i) => (
-                    <tr key={code} className={i % 2 ? "bg-gray-50/50" : ""}>
-                      <td className="px-4 py-2 font-mono text-xs">{code}</td>
-                      <td className="px-4 py-2">{title}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <p className="text-gray-700 leading-relaxed">
+              Occupations and industries are different concepts. OFLC&apos;s All Industries
+              dataset classifies the work performed, not the employer&apos;s NAICS industry:
+              a software developer at a bank and one at an energy company use the same SOC
+              occupation. The convenience shortcuts are occupation collections, not
+              employer-industry filters.
+            </p>
           </section>
 
           {/* ─── Limitations ──────────────────────────────────────── */}
@@ -244,8 +224,9 @@ export default function AboutPage() {
                 actual driving distances.
               </li>
               <li>
-                This tool covers only the 12 tech occupation codes listed above. Other
-                occupations may be added in future updates.
+                Two source occupations are excluded because OFLC does not publish complete
+                Level 1–4 wages for them: Legislators (11-1031) and Prosthodontists
+                (29-1024). Some high-wage medical occupations have data in fewer areas.
               </li>
               <li>
                 This tool is for informational purposes only and does not constitute
