@@ -19,7 +19,7 @@ corresponding behavior does not exist.
 | B2 | ESLint | ✅ | `npm run lint` |
 | B3 | Production build | ✅ | `npm run build`; all app routes prerender |
 | B4 | Python data generators | ✅ | `python3 -m py_compile scripts/*.py` |
-| B5 | Browser matrix | ✅ | 60 Playwright project cases; 53 run, 7 intentional viewport skips; zero console/page errors |
+| B5 | Browser matrix | ✅ | 65 Playwright project cases; 58 run, 7 intentional viewport skips; zero console/page errors |
 | B6 | Development overlay | ✅ | native range wrapper removes Base UI Slider/React 19 script warning |
 | B7 | Production dependency audit | ⚠ | Next upgraded to 16.2.12; four no-fix PostCSS/Sharp transitive advisories are tracked in TODO P4 |
 

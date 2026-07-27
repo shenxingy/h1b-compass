@@ -71,6 +71,10 @@ Rules:
 ### Selects and sliders
 
 - Base UI selects remain `modal={false}` so map gestures continue on touch.
+- Select popups do not align an item over the trigger; they remain anchored
+  above/below the trigger while the filter rail scrolls.
+- A select popup becomes invisible when its trigger is clipped or hidden,
+  including when a responsive breakpoint collapses the filter form.
 - Every trigger and slider thumb has an explicit accessible name.
 - The mobile select backdrop is below popup content and above all Leaflet panes.
 - Slider changes update local visual state while dragging and URL state on
@@ -111,6 +115,7 @@ Run `npm run test:e2e` for the executable version of this checklist.
 
 - Never use `h-screen`; use `h-dvh`.
 - Never remove `modal={false}` from a Base UI Select.
+- Never enable `alignItemWithTrigger` on a Select inside the scrollable rail.
 - Never make the drive-zone circle interactive.
 - Never hide mobile controls with height/opacity alone; remove them from layout.
 - Never add an icon-only button without `aria-label`.
@@ -126,6 +131,7 @@ Run `npm run test:e2e` for the executable version of this checklist.
 | 2026-07-27 | Restore focus and scroll after occupation selection | Prevents the collapsing result panel from jumping users into later filters. |
 | 2026-07-27 | Use a full-row switch button | Removes synthesized label clicks and gives keyboard/touch one behavior path. |
 | 2026-07-27 | Keep rent and wage color scales separate | They encode different quantities and should not share semantics. |
+| 2026-07-27 | Keep select popups attached above/below their trigger and hide them with the anchor | Base UI item alignment disables mouse anchor tracking, while a portal otherwise survives rail clipping and responsive collapse. |
 
 ## Current Tension
 

@@ -72,7 +72,10 @@ to URL state. External state changes are detected via "setState during render" (
 
 ### Select dropdowns
 All `<Select>` components use `modal={false}` to prevent Base UI's focus trap from
-blocking map drag on touch devices.
+blocking map drag on touch devices. `SelectContent` defaults
+`alignItemWithTrigger={false}` so an open popup tracks its trigger when the
+scrollable filter rail moves. The positioner is invisible whenever Base UI
+marks its anchor hidden.
 
 ### Toggle component
 Each toggle is one full-width `<button role="switch">`. Do not wrap it in a
@@ -81,6 +84,7 @@ clickable label or add a second click handler.
 ## DON'T
 - Don't import `useEffect` just to call `setState` — use "setState during render" pattern
 - Don't add `modal={true}` or remove `modal={false}` from Select components (breaks mobile)
+- Don't enable `alignItemWithTrigger` inside the filter rail (detaches the popup on mouse scroll)
 - Don't use `h-screen` — use `h-dvh` to avoid iOS Safari address bar issues
 - Don't make the drive zone circle `interactive: true`
 - Don't hand-edit generated `public/data/` files; regenerate them with the scripts

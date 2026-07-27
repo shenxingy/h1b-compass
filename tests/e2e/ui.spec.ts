@@ -39,6 +39,29 @@ function occupationTrigger(page: Page) {
   });
 }
 
+async function expectSelectAttachedToTrigger(page: Page, triggerName: string) {
+  const trigger = page.getByRole("combobox", { name: triggerName });
+  const popup = page.locator('[data-slot="select-content"][data-open]');
+  const [triggerBox, popupBox, side] = await Promise.all([
+    trigger.boundingBox(),
+    popup.boundingBox(),
+    popup.getAttribute("data-side"),
+  ]);
+
+  expect(triggerBox).not.toBeNull();
+  expect(popupBox).not.toBeNull();
+  expect(Math.abs(popupBox!.x - triggerBox!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(popupBox!.width - triggerBox!.width)).toBeLessThanOrEqual(1);
+  if (side === "bottom") {
+    expect(Math.abs(popupBox!.y - (triggerBox!.y + triggerBox!.height + 4)))
+      .toBeLessThanOrEqual(1);
+  } else {
+    expect(side).toBe("top");
+    expect(Math.abs(triggerBox!.y - (popupBox!.y + popupBox!.height + 4)))
+      .toBeLessThanOrEqual(1);
+  }
+}
+
 test("responsive shell has no viewport overflow or header overlap", async ({ page }) => {
   await loadApp(page);
   const metrics = await page.evaluate(() => {
@@ -153,6 +176,46 @@ test("wage level, switches, origin, radius, rent, and bedroom controls update st
   await expect(page.getByText("HUD FY2026 Fair Market Rent (Studio)")).toBeVisible();
   await expect(page.getByText("Fill color = Studio monthly FMR")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Studio FMR" })).toBeVisible();
+});
+
+test("an open select tracks its visible trigger and hides with it", async ({
+  page,
+}, testInfo) => {
+  await loadApp(page);
+  await openMobileFilters(page);
+
+  const sidebar = page.locator("aside");
+  const wageLevel = page.getByRole("combobox", { name: "Wage level" });
+  await wageLevel.scrollIntoViewIfNeeded();
+  const initialScrollTop = await sidebar.evaluate((element) => element.scrollTop);
+  await wageLevel.click();
+  await expect(page.locator('[data-slot="select-content"][data-open]')).toBeVisible();
+  await expectSelectAttachedToTrigger(page, "Wage level");
+
+  await sidebar.evaluate((element) => element.scrollBy(0, 90));
+  await expect
+    .poll(() => sidebar.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(initialScrollTop);
+  await expectSelectAttachedToTrigger(page, "Wage level");
+
+  await sidebar.evaluate((element) => element.scrollBy(0, 1_000));
+  await expect(page.locator('[data-slot="select-content"][data-open]')).toBeHidden();
+
+  await sidebar.evaluate((element, scrollTop) => {
+    element.scrollTop = scrollTop as number;
+  }, initialScrollTop);
+  await expect(page.locator('[data-slot="select-content"][data-open]')).toBeVisible();
+  await expectSelectAttachedToTrigger(page, "Wage level");
+
+  if (testInfo.project.name === "desktop") {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(wageLevel).toBeHidden();
+    await expect(page.locator('[data-slot="select-content"][data-open]')).toBeHidden();
+    return;
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(wageLevel).toBeFocused();
 });
 
 test("metro search keyboard flow, clear button, and repeated selection work", async ({
