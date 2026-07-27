@@ -30,8 +30,9 @@ lib/
 public/data/
   occupations.json Generated official SOC catalog and data-version metadata
   wages/          One DOL OFLC wage JSON file per SOC code (lazy-loaded)
+  rent.json       Revised HUD FMR metadata + 393 metro-only aggregates
   msas.geojson    US MSA boundaries (GeoJSON FeatureCollection)
-scripts/          Python data pipeline (fetch_bls.py, fetch_fmr.py, fetch_boundaries.py)
+scripts/          Data generators + validate-data.mjs integrity gate
 tests/e2e/        Playwright interaction and responsive coverage matrix
 ```
 
@@ -40,6 +41,7 @@ tests/e2e/        Playwright interaction and responsive coverage matrix
 npm run dev      # Dev server — MUST use -H 127.0.0.1 (port-allocation policy)
 npm run build    # Production build
 npm run lint     # ESLint
+npm run test:data # Static source/catalog/join integrity
 npx tsc --noEmit # Type check
 npm run test:e2e # 320/390/768/1024/1440 browser matrix
 ```
@@ -81,6 +83,14 @@ marks its anchor hidden.
 Each toggle is one full-width `<button role="switch">`. Do not wrap it in a
 clickable label or add a second click handler.
 
+### Data semantics
+- SOC codes classify work performed, not the employer's NAICS industry.
+- The four popular collections are cross-industry shortcuts; the 22 official
+  civilian SOC groups are the exhaustive navigation.
+- Rent data contains exactly the 393 mapped MSAs. For a Census MSA spanning
+  multiple HUD FMR areas, each bedroom value is the maximum published value in
+  that MSA and must be labeled as a conservative aggregate.
+
 ## DON'T
 - Don't import `useEffect` just to call `setState` — use "setState during render" pattern
 - Don't add `modal={true}` or remove `modal={false}` from Select components (breaks mobile)
@@ -88,6 +98,7 @@ clickable label or add a second click handler.
 - Don't use `h-screen` — use `h-dvh` to avoid iOS Safari address bar issues
 - Don't make the drive zone circle `interactive: true`
 - Don't hand-edit generated `public/data/` files; regenerate them with the scripts
+- Don't call an occupation collection an employer-industry filter
 
 ## Auto-Promoted Rules
 <!-- Promoted from .claude/corrections/rules.md via /audit. -->

@@ -98,8 +98,9 @@ export function StaticContent() {
             </li>
             <li>
               <strong>Select your job category</strong> — Choose the SOC code that matches
-              your occupation. H1B Compass covers 846 official SOC occupations and
-              provides shortcuts for technology, environment and energy, and finance.
+              your occupation. H1B Compass covers 846 current OFLC occupation entries
+              across all 22 civilian SOC groups and provides audited cross-industry
+              shortcuts for technology, environment, energy, and finance.
             </li>
             <li>
               <strong>Compare wage levels</strong> — Check whether your salary qualifies
@@ -139,8 +140,11 @@ export function StaticContent() {
               <p className="text-gray-700 leading-relaxed mt-1">
                 Prevailing wages come from the DOL Office of Foreign Labor Certification
                 (OFLC) prevailing wage dataset for July 2026 through June 2027, which is
-                derived from BLS OEWS survey data. Rent data comes from HUD FY2026 Fair
-                Market Rents. Metro area boundaries are US Census Bureau CBSA shapefiles.
+                derived from BLS OEWS survey data. Rent data comes from the revised HUD
+                FY2026 Fair Market Rents effective May 21, 2026. For Census MSAs that
+                contain multiple HUD FMR areas, the map shows the highest published value
+                for each bedroom count. Metro area boundaries are 2025 US Census Bureau
+                CBSA shapefiles.
               </p>
             </div>
 
@@ -226,7 +230,8 @@ export function StaticContent() {
             <li>
               <strong>Fair Market Rents:</strong>{" "}
               U.S. Department of Housing and Urban Development (HUD), FY2026 Fair
-              Market Rent data
+              Market Rent data, using a conservative maximum across HUD areas in
+              each Census MSA
             </li>
             <li>
               <strong>Metro Area Boundaries:</strong>{" "}

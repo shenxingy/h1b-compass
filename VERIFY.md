@@ -1,6 +1,6 @@
 # H1B Compass Verification Matrix
 
-**Coverage:** 47 ✅, 0 ❌, 1 ⚠
+**Coverage:** 48 ✅, 0 ❌, 1 ⚠
 
 **Last full pass:** 2026-07-27
 
@@ -38,7 +38,7 @@ corresponding behavior does not exist.
 | ID | Checkpoint | Status | Evidence |
 |---|---|---|---|
 | O1 | Trigger and truthful defaults | ✅ | opens to All occupations + All occupational groups |
-| O2 | Curated collections | ✅ | Technology 22, Environment & Energy 16, Finance & Economics 21 |
+| O2 | Curated collections | ✅ | Technology & Analytics 26, Environment & Climate 15, Energy-related 21, Finance/Insurance/Economics 31; labeled cross-industry |
 | O3 | Search coverage | ✅ | official title, alias, and SOC code; “machine learning engineer” → 15-2051 |
 | O4 | Keyboard behavior | ✅ | ArrowUp/Down, Home, End, Enter, Escape |
 | O5 | Dismiss behavior | ✅ | Escape, outside pointer, Close button |
@@ -80,9 +80,10 @@ corresponding behavior does not exist.
 | D2 | Source exclusions | ✅ | 11-1031 and 29-1024 explicitly excluded for incomplete L1–L4 data |
 | D3 | Wage files | ✅ | exactly 846 files; positive, monotonic L1–L4 values |
 | D4 | Metro wage mapping | ✅ | default SOC covers all 393 M1 CBSAs |
-| D5 | Rent mapping | ✅ | 2,353 areas; all 393 M1 CBSAs; five revised FY2026 values checked |
+| D5 | Rent mapping | ✅ | exactly 393 M1 CBSAs; no county/M2 leakage; conservative aggregation labeled; revised FY2026 values checked |
 | D6 | Boundaries | ✅ | Census 2025 file with 935 features (393 M1, 542 M2) |
 | D7 | Default lottery distribution | ✅ | $110K: none 5, L1 76, L2 235, L3 69, L4 8 |
+| D8 | Generated-data joins and provenance | ✅ | `npm run test:data`; source metadata, 846 file parity, 22 groups, 393 exact wage/rent/boundary joins |
 
 ## Edge Cases, Documentation, and Delivery
 
@@ -102,6 +103,7 @@ npx playwright install chromium
 npx tsc --noEmit
 npm run lint
 npm run build
+npm run test:data
 npm run test:e2e
 python3 -m py_compile scripts/fetch_bls.py scripts/fetch_boundaries.py scripts/fetch_fmr.py
 ```

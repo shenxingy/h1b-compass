@@ -15,6 +15,7 @@ occupation instead of a monolithic file containing the full source catalog.
 """
 
 import csv
+import hashlib
 import io
 import json
 import shutil
@@ -81,34 +82,48 @@ ALIASES = {
 COLLECTIONS = [
     {
         "id": "technology",
-        "title": "Technology",
+        "title": "Technology & Analytics",
         "codes": [
+            "11-3021",
             "15-1211", "15-1212", "15-1221", "15-1231", "15-1232",
             "15-1241", "15-1242", "15-1243", "15-1244", "15-1251",
             "15-1252", "15-1253", "15-1254", "15-1255", "15-1299",
             "15-2011", "15-2021", "15-2031", "15-2041", "15-2051",
-            "15-2099", "17-2061",
+            "15-2099", "17-2061", "17-2071", "17-2072", "25-1021",
         ],
     },
     {
         "id": "environment",
-        "title": "Environment & Energy",
+        "title": "Environment & Climate",
         "codes": [
-            "13-1041", "17-2081", "17-3025", "19-1031", "19-1032",
+            "17-2081", "17-3025", "19-1031", "19-1032",
             "19-2021", "19-2041", "19-2042", "19-2043", "19-4042",
             "19-4043", "19-4044", "19-4071", "25-1043", "25-1053",
             "45-4011",
         ],
     },
     {
-        "id": "finance",
-        "title": "Finance & Economics",
+        "id": "energy",
+        "title": "Energy-related",
         "codes": [
-            "11-3031", "13-2011", "13-2022", "13-2041", "13-2051",
-            "13-2052", "13-2053", "13-2054", "13-2061", "13-2071",
-            "13-2072", "13-2081", "13-2082", "13-2099", "15-2011",
-            "19-3011", "41-3021", "41-3031", "43-3031", "43-3051",
-            "43-3099",
+            "17-2071", "17-2151", "17-2161", "17-2171", "19-4051",
+            "47-2011", "47-2111", "47-2231", "47-5011", "47-5012",
+            "47-5013", "47-5071", "49-2095", "49-9051", "49-9081",
+            "51-8011", "51-8012", "51-8013", "51-8092", "51-8093",
+            "53-7071",
+        ],
+    },
+    {
+        "id": "finance",
+        "title": "Finance, Insurance & Economics",
+        "codes": [
+            "11-3031", "13-1031", "13-1032", "13-2011", "13-2022",
+            "13-2023", "13-2031", "13-2041", "13-2051", "13-2052",
+            "13-2053", "13-2054", "13-2061", "13-2071", "13-2072",
+            "13-2081", "13-2082", "13-2099", "15-2011", "19-3011",
+            "25-1063", "41-3021", "41-3031", "43-3011", "43-3031",
+            "43-3051", "43-3099", "43-4041", "43-4131", "43-4141",
+            "43-9041",
         ],
     },
 ]
@@ -127,6 +142,7 @@ def main() -> None:
     )
     response.raise_for_status()
     print(f"Downloaded {len(response.content) / 1024 / 1024:.1f} MB")
+    source_sha256 = hashlib.sha256(response.content).hexdigest()
 
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         with archive.open("oes_soc_occs.csv") as occupations_file:
@@ -216,6 +232,9 @@ def main() -> None:
     catalog = {
         "meta": {
             **WAGE_YEAR,
+            "sourceFile": OFLC_URL,
+            "sourceSha256": source_sha256,
+            "sourceOccupationCount": len(official_titles),
             "occupationCount": len(occupations),
             "areaCount": len(area_codes),
             "excludedOccupationCodes": excluded_codes,

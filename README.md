@@ -11,15 +11,24 @@ Enter your salary, pick your job category and wage level, and instantly see whic
 ## Data
 
 - **Wages**: DOL OFLC prevailing wage database (July 2026 – June 2027)
-- **Occupations**: 846 official SOC occupations with complete L1–L4 wages
+- **Occupations**: 846 occupations in the current OFLC table with complete L1–L4 wages
 - **Boundaries**: 2025 US Census CBSA GeoJSON
-- **Rent**: HUD FY2026 Fair Market Rents, including May 2026 revisions
+- **Rent**: revised HUD FY2026 Fair Market Rents, effective May 21, 2026
 
 The OFLC package lists 848 occupations. H1B Compass exposes the 846 with
 complete Level 1–4 wages; Legislators and Prosthodontists are excluded because
-the source does not publish all four levels. Occupations use SOC codes.
-“All Industries” describes the wage estimate scope—it is not a NAICS
-employer-industry filter.
+the source does not publish all four levels. All 22 civilian SOC major groups
+are represented. The Technology & Analytics, Environment & Climate,
+Energy-related, and Finance, Insurance & Economics shortcuts are
+cross-industry occupation collections. “All
+Industries” describes the wage estimate scope—it is not a NAICS
+employer-industry filter, so the app cannot distinguish a software developer at
+a bank from one at an energy company.
+
+HUD sometimes splits one Census MSA into multiple FMR areas. The map uses the
+highest published FMR for each bedroom count within the MSA as a conservative
+comparison value. It does not present that aggregate as an official single-area
+HUD estimate.
 
 The generated data files are committed so production builds are reproducible.
 Regenerate them when refreshing an upstream source:
@@ -29,6 +38,7 @@ pip install requests openpyxl pyshp
 python scripts/fetch_bls.py
 python scripts/fetch_fmr.py
 python scripts/fetch_boundaries.py
+npm run test:data
 ```
 
 If HUD's download firewall returns an empty response, download
@@ -60,12 +70,15 @@ npm install
 npm run dev       # http://127.0.0.1:3004
 npm run build     # production build
 npm run lint      # ESLint
+npm run test:data # catalog, wage, rent, and geography integrity
 npx tsc --noEmit  # type check
 npm run test:e2e  # 320/390/768/1024/1440 Playwright interaction matrix
 ```
 
 See [DESIGN.md](DESIGN.md) for responsive and interaction contracts and
-[VERIFY.md](VERIFY.md) for the current coverage record.
+[VERIFY.md](VERIFY.md) for the current coverage record. Source versions,
+classification semantics, checksums, and known data limits are recorded in
+[DATA_AUDIT.md](DATA_AUDIT.md).
 
 ## Deployment
 

@@ -10,6 +10,7 @@ Output: public/data/msas.geojson
 """
 
 import json
+import hashlib
 import zipfile
 import requests
 import io
@@ -95,6 +96,7 @@ def main():
     resp = requests.get(CBSA_URL, timeout=120, headers={"User-Agent": "h1b-compass/1.0"})
     resp.raise_for_status()
     print(f"Downloaded {len(resp.content) / 1024:.0f} KB")
+    source_sha256 = hashlib.sha256(resp.content).hexdigest()
 
     with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
         names = zf.namelist()
@@ -159,6 +161,12 @@ def main():
             })
         geojson = {"type": "FeatureCollection", "features": features}
 
+    geojson["meta"] = {
+        "year": "2025",
+        "sourceUrl": CBSA_URL,
+        "sourceSha256": source_sha256,
+        "featureCount": len(geojson["features"]),
+    }
     print(f"Features: {len(geojson['features'])}")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_PATH, "w") as f:

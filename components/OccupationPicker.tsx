@@ -157,6 +157,10 @@ export function OccupationPicker({ catalog, value, onChange }: Props) {
           aria-label="Choose an occupation"
           className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-2 shadow-inner"
         >
+          <p className="text-[10px] leading-4 text-gray-500">
+            Cross-industry occupation shortcuts. All 22 official civilian SOC groups
+            remain available below.
+          </p>
           <div aria-label="Occupation collections" className="flex flex-wrap gap-1 pb-0.5">
             <button
               type="button"

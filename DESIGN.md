@@ -64,8 +64,10 @@ Rules:
 - Search supports title, alias, and SOC code.
 - Arrow keys, Home, End, Enter, and Escape work from the search combobox.
 - Outside click and Close dismiss the panel.
-- Technology, Environment & Energy, and Finance & Economics are curated
-  occupation collections, not NAICS employer-industry filters.
+- Technology & Analytics, Environment & Climate, Energy-related, and Finance,
+  Insurance & Economics are curated cross-industry occupation shortcuts, not
+  NAICS employer-industry filters. The official 22-group selector remains the
+  exhaustive classification.
 - Results show at most 100 rows and state the total match count.
 
 ### Selects and sliders
@@ -89,6 +91,8 @@ Rules:
   selection.
 - Async layer renders are request-ordered so rapid filter changes cannot restore
   stale data.
+- Rent colors and values are labeled as the highest HUD-area FMR within each
+  Census MSA; never imply HUD publishes one official value for a split MSA.
 
 ### Feedback and state
 
@@ -132,6 +136,8 @@ Run `npm run test:e2e` for the executable version of this checklist.
 | 2026-07-27 | Use a full-row switch button | Removes synthesized label clicks and gives keyboard/touch one behavior path. |
 | 2026-07-27 | Keep rent and wage color scales separate | They encode different quantities and should not share semantics. |
 | 2026-07-27 | Keep select popups attached above/below their trigger and hide them with the anchor | Base UI item alignment disables mouse anchor tracking, while a portal otherwise survives rail clipping and responsive collapse. |
+| 2026-07-27 | Separate environment/climate and energy shortcuts | Their occupational inclusion rules differ, and combining them obscured missing energy roles. |
+| 2026-07-27 | Label CBSA rent as a conservative HUD-area maximum | Some Census MSAs span multiple HUD FMR areas; one unlabeled “metro FMR” is not an official HUD value. |
 
 ## Current Tension
 

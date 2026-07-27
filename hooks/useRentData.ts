@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { RentData } from "@/lib/types";
+import type { RentCatalog, RentData } from "@/lib/types";
 
 interface RentDataState {
   rent: RentData | null;
@@ -21,8 +21,8 @@ export function useRentData(): RentDataState {
       try {
         const res = await fetch("/data/rent.json");
         if (!res.ok) throw new Error(`rent.json: ${res.status}`);
-        const data: RentData = await res.json();
-        setState({ rent: data, loading: false, error: null });
+        const data: RentCatalog = await res.json();
+        setState({ rent: data.areas, loading: false, error: null });
       } catch (err) {
         setState((s) => ({
           ...s,

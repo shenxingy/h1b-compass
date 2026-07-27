@@ -105,12 +105,14 @@ test("occupation collections, search, keyboard, close, and scroll restoration wo
   );
   await expect(page.getByRole("combobox", { name: "Occupation group" })).toHaveValue("all");
 
-  await page.getByRole("button", { name: "Technology", exact: true }).click();
-  await expect(page.getByText("22 matches", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Environment & Energy", exact: true }).click();
-  await expect(page.getByText("16 matches", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Finance & Economics", exact: true }).click();
+  await page.getByRole("button", { name: "Technology & Analytics", exact: true }).click();
+  await expect(page.getByText("26 matches", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Environment & Climate", exact: true }).click();
+  await expect(page.getByText("15 matches", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Energy-related", exact: true }).click();
   await expect(page.getByText("21 matches", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Finance, Insurance & Economics", exact: true }).click();
+  await expect(page.getByText("31 matches", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "All occupations" }).click();
   await search.fill("no-such-occupation-xyz");
@@ -173,8 +175,8 @@ test("wage level, switches, origin, radius, rent, and bedroom controls update st
   await page.getByRole("combobox", { name: "Bedroom count" }).click();
   await page.getByRole("option", { name: "Studio", exact: true }).click();
   await expect(page).toHaveURL(/br=0/);
-  await expect(page.getByText("HUD FY2026 Fair Market Rent (Studio)")).toBeVisible();
-  await expect(page.getByText("Fill color = Studio monthly FMR")).toBeVisible();
+  await expect(page.getByText("Highest HUD FY2026 area FMR (Studio)")).toBeVisible();
+  await expect(page.getByText("Fill color = highest Studio FMR in MSA")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Studio FMR" })).toBeVisible();
 });
 
@@ -267,9 +269,9 @@ test("rapid occupation switching settles on the final selection", async ({ page 
   await loadApp(page);
   await openMobileFilters(page);
   for (const [collection, option] of [
-    ["Environment & Energy", /17-2081.*Environmental Engineers/],
-    ["Finance & Economics", /13-2051.*Financial and Investment Analysts/],
-    ["Technology", /15-1252.*Software Developers/],
+    ["Environment & Climate", /17-2081.*Environmental Engineers/],
+    ["Finance, Insurance & Economics", /13-2051.*Financial and Investment Analysts/],
+    ["Technology & Analytics", /15-1252.*Software Developers/],
   ] as const) {
     await occupationTrigger(page).click();
     await page.getByRole("button", { name: collection, exact: true }).click();

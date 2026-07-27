@@ -245,7 +245,7 @@ export function FilterPanel({
           hint={
             rentLoading
               ? "Loading rent data..."
-              : `HUD FY2026 Fair Market Rent (${bedroomLabel(filters.bedroomCount)})`
+              : `Highest HUD FY2026 area FMR (${bedroomLabel(filters.bedroomCount)})`
           }
           color="blue"
         />
@@ -285,7 +285,7 @@ export function FilterPanel({
         <div className="space-y-1.5">
           <p className="text-xs text-gray-500 font-medium">
             {filters.showRentLayer
-              ? `Fill color = ${bedroomLabel(filters.bedroomCount)} monthly FMR`
+              ? `Fill color = highest ${bedroomLabel(filters.bedroomCount)} FMR in MSA`
               : "Fill color = wage surplus"}
           </p>
           {(filters.showRentLayer

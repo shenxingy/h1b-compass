@@ -6,14 +6,21 @@ Source: HUD Exchange FY26 FMR County Level Data
   https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs_revised.xlsx
 
 Output: public/data/rent.json
-  { cbsaCode: { area_name, fmr_0, fmr_1, fmr_2, fmr_3, fmr_4, metro } }
+  {
+    "meta": { source and aggregation metadata },
+    "areas": {
+      cbsaCode: { area_name, fmr_0, fmr_1, fmr_2, fmr_3, fmr_4, metro }
+    }
+  }
 
 The hud_area_code field encodes the 5-digit CBSA code:
   METROnnnnnMnnnnn  → metro CBSA nnnnn
   NCNTYnnnnnNnnnnn  → non-metro county (skip, no CBSA)
 
-For MSAs with multiple counties we take the maximum FMR for each bedroom count
-(the most conservative housing cost estimate for the metro area).
+For Census MSAs containing multiple HUD FMR areas, take the maximum published
+FMR independently for each bedroom count. This is an intentionally conservative
+CBSA-level approximation, not a claim that HUD publishes one value for the
+entire Census MSA.
 """
 
 import argparse
@@ -29,12 +36,13 @@ import openpyxl
 
 OUTPUT_PATH = Path(__file__).parent.parent / "public" / "data" / "rent.json"
 FMR_URL = "https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY26_FMRs_revised.xlsx"
+FMR_SOURCE_PAGE = "https://www.huduser.gov/portal/datasets/fmr.html"
+FMR_EFFECTIVE_FROM = "2026-05-21"
 
 
 def extract_cbsa(code: str) -> str | None:
-    """Extract 5-digit CBSA code from hud_area_code like METRO47900M47900 or METRO47900Nxxxxx."""
-    # CBSA code is the first 5-digit number in the string
-    m = re.search(r'(\d{5})', code)
+    """Extract a CBSA only from a HUD metropolitan-area code."""
+    m = re.match(r"^METRO(\d{5})", code)
     if m:
         return m.group(1)
     return None
@@ -73,15 +81,13 @@ def main() -> None:
     )
     ws = wb["FY26_FMRs"]
 
-    # Aggregate: cbsa → dict of all FMR bedroom types + area_name + metro
-    # We'll take MAX each FMR per CBSA as the representative rent
+    # Aggregate: CBSA → maximum published value for each bedroom count.
     cbsa_rents: dict[str, dict] = {}
 
     for i, row in enumerate(ws.iter_rows(values_only=True)):
         if i == 0:
             # Header: stusps, state, hud_area_code, countyname, county_town_name,
             #         metro, hud_area_name, fips, pop2023, fmr_0, fmr_1, fmr_2, fmr_3, fmr_4
-            header = row
             continue
 
         if len(row) < 14:
@@ -101,12 +107,12 @@ def main() -> None:
         except (ValueError, TypeError):
             fmr_0 = fmr_1 = fmr_2 = fmr_3 = fmr_4 = 0
 
-        area_name = str(row[6]) if row[6] else ""
         metro = int(row[5]) if row[5] else 0
+        if metro != 1:
+            continue
 
         if cbsa not in cbsa_rents:
             cbsa_rents[cbsa] = {
-                "area_name": area_name,
                 "fmr_0": fmr_0,
                 "fmr_1": fmr_1,
                 "fmr_2": fmr_2,
@@ -115,7 +121,7 @@ def main() -> None:
                 "metro": metro,
             }
         else:
-            # Take max each bedroom type across counties in the same CBSA
+            # Take max for each bedroom type across HUD FMR areas in the CBSA.
             cbsa_rents[cbsa]["fmr_0"] = max(cbsa_rents[cbsa]["fmr_0"], fmr_0)
             cbsa_rents[cbsa]["fmr_1"] = max(cbsa_rents[cbsa]["fmr_1"], fmr_1)
             cbsa_rents[cbsa]["fmr_2"] = max(cbsa_rents[cbsa]["fmr_2"], fmr_2)
@@ -124,11 +130,11 @@ def main() -> None:
 
     wb.close()
 
-    # Convert to dict with CBSA as key (same format as wages.json)
+    # Convert to records with CBSA as key.
     result = {}
     for cbsa, data in cbsa_rents.items():
         result[cbsa] = {
-            "area_name": data["area_name"],
+            "area_name": f"Highest HUD-area FMR within CBSA {cbsa}",
             "fmr_0": data["fmr_0"],
             "fmr_1": data["fmr_1"],
             "fmr_2": data["fmr_2"],
@@ -137,15 +143,27 @@ def main() -> None:
             "metro": data["metro"],
         }
 
-    print(f"Processed {len(result)} CBSA areas with FMR data")
+    catalog = {
+        "meta": {
+            "fiscalYear": "2026",
+            "effectiveFrom": FMR_EFFECTIVE_FROM,
+            "sourceUrl": FMR_SOURCE_PAGE,
+            "sourceFile": FMR_URL,
+            "aggregation": "maximum_by_bedroom_across_hud_fmr_areas_within_cbsa",
+            "areaCount": len(result),
+        },
+        "areas": result,
+    }
+
+    print(f"Processed {len(result)} metropolitan CBSA areas with FMR data")
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_PATH, "w") as f:
-        json.dump(result, f, separators=(",", ":"))
+        json.dump(catalog, f, separators=(",", ":"))
     print(f"Saved → {OUTPUT_PATH}")
 
     # Spot-check a few MSAs
-    for cbsa in ["47900", "41860", "31084"]:  # Houston, SF, LA
+    for cbsa in ["26420", "41860", "31080"]:  # Houston, SF, LA
         entry = result.get(cbsa)
         if entry:
             print(f"  CBSA {cbsa} ({entry['area_name']}): 0BR=${entry['fmr_0']} 1BR=${entry['fmr_1']} 2BR=${entry['fmr_2']} 3BR=${entry['fmr_3']} 4BR=${entry['fmr_4']}")

@@ -42,6 +42,9 @@ export interface OccupationCatalog {
     updatedOn: string;
     socVersion: string;
     sourceUrl: string;
+    sourceFile: string;
+    sourceSha256: string;
+    sourceOccupationCount: number;
     occupationCount: number;
     areaCount: number;
     excludedOccupationCodes: string[];
@@ -51,7 +54,7 @@ export interface OccupationCatalog {
   occupations: Occupation[];
 }
 
-/** rent.json shape: { cbsaCode: { area_name, fmr_0–fmr_4, metro } } */
+/** One conservative CBSA-level projection derived from HUD area FMRs. */
 export interface MsaRent {
   area_name: string;
   fmr_0: number; // Fair Market Rent for Studio/0BR
@@ -64,6 +67,18 @@ export interface MsaRent {
 
 export type BedroomCount = 0 | 1 | 2 | 3 | 4;
 export type RentData = Record<string, MsaRent>;
+
+export interface RentCatalog {
+  meta: {
+    fiscalYear: string;
+    effectiveFrom: string;
+    sourceUrl: string;
+    sourceFile: string;
+    aggregation: "maximum_by_bedroom_across_hud_fmr_areas_within_cbsa";
+    areaCount: number;
+  };
+  areas: RentData;
+}
 
 export interface MsaFeature {
   type: "Feature";
@@ -78,6 +93,12 @@ export interface MsaFeature {
 
 export interface MsaGeoJSON {
   type: "FeatureCollection";
+  meta: {
+    year: string;
+    sourceUrl: string;
+    sourceSha256: string;
+    featureCount: number;
+  };
   features: MsaFeature[];
 }
 

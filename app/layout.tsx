@@ -87,7 +87,7 @@ const jsonLd = {
       featureList: [
         "Interactive choropleth wage map",
         "846 official occupation categories (SOC codes)",
-        "Technology, environment, and finance shortcuts",
+        "Audited technology, environment, energy, and finance occupation shortcuts",
         "4 wage levels (L1-L4)",
         "Drive zone radius filter",
         "HUD Fair Market Rent overlay",
@@ -131,7 +131,7 @@ const jsonLd = {
           name: "What data does H1B Compass use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) dataset for July 2026 through June 2027, derived from BLS OEWS survey data. Rent data comes from revised HUD FY2026 Fair Market Rents, and metro boundaries come from 2025 US Census CBSA files.",
+            text: "Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) dataset for July 2026 through June 2027, derived from BLS OEWS survey data. Rent data uses revised HUD FY2026 Fair Market Rents, taking the highest HUD-area value within each Census MSA, and metro boundaries come from 2025 US Census CBSA files.",
           },
         },
         {

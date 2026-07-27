@@ -7,8 +7,9 @@
 - [About & Methodology](https://h1b.alexshen.dev/about): Data sources and methodology
 
 ## Capabilities
-- Search 846 official SOC occupations across 22 civilian occupational groups
-- Browse Technology, Environment & Energy, and Finance & Economics shortcuts
+- Search 846 current OFLC occupation entries across all 22 civilian SOC groups
+- Browse cross-industry Technology & Analytics, Environment & Climate,
+  Energy-related, and Finance, Insurance & Economics shortcuts
 - Compare 4 wage levels: L1 (17th percentile) through L4 (67th percentile)
 - Drive zone radius filter from 14 major US cities
 - HUD FY2026 Fair Market Rent overlay with net surplus calculation

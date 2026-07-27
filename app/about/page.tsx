@@ -121,9 +121,10 @@ export default function AboutPage() {
               (HUD) FY2026 Fair Market Rent (FMR) estimates, including revisions effective
               May 21, 2026. FMRs represent the 40th
               percentile of gross rents (including utilities) for standard-quality rental
-              units in each metro area. H1B Compass provides FMR data for studio through
-              4-bedroom units, enabling net surplus calculations that account for housing
-              costs.
+              units. HUD may divide a Census MSA into multiple FMR areas. H1B Compass
+              uses the highest published FMR for each bedroom count within that MSA as a
+              conservative comparison value; it is not an official single-area HUD
+              estimate. Studio through 4-bedroom values feed the net-surplus calculation.
             </p>
 
             <h3 className="text-lg font-semibold text-gray-800 mt-4">
@@ -194,10 +195,11 @@ export default function AboutPage() {
               Supported Job Categories
             </h2>
             <p className="text-gray-700 leading-relaxed">
-              H1B Compass covers 846 occupations with complete Level 1–4 wages from the
-              official 2018 Standard Occupational Classification (SOC) catalog. The
-              searchable occupation picker spans all 22 civilian major groups and includes
-              shortcuts for technology, environment and energy, and finance and economics.
+              H1B Compass covers the 846 occupations in the current OFLC table that have
+              complete Level 1–4 wages. The searchable picker spans all 22 civilian 2018
+              SOC major groups and includes audited cross-industry shortcuts for
+              technology and analytics, environment and climate, energy-related work,
+              and finance, insurance and economics.
             </p>
             <p className="text-gray-700 leading-relaxed">
               Occupations and industries are different concepts. OFLC&apos;s All Industries
@@ -218,7 +220,9 @@ export default function AboutPage() {
               </li>
               <li>
                 Fair Market Rents represent the 40th percentile of rents and may not
-                reflect actual rents in specific neighborhoods within a metro area.
+                reflect actual rents in specific neighborhoods. The MSA value is a
+                conservative maximum when HUD publishes multiple FMR areas inside one
+                Census MSA.
               </li>
               <li>
                 Drive zone distances are calculated to MSA centroids (straight line), not

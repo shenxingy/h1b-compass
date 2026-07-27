@@ -3,10 +3,12 @@
 ## Completed 2026-07-27
 
 - Updated DOL OFLC wages to July 2026–June 2027
-- Expanded from 12 hand-written tech labels to 846 official SOC occupations
-- Added lazy per-occupation loading, official-group search, and technology,
-  environment/energy, and finance/economics shortcuts
+- Expanded from 12 hand-written tech labels to 846 current OFLC occupation entries
+- Added lazy per-occupation loading, all 22 official-group filters, and audited
+  technology, environment/climate, energy, and finance/economics shortcuts
 - Applied revised HUD FY2026 FMRs and upgraded Census boundaries to 2025
+- Removed 1,960 nonmetro county records from the metro rent asset and documented
+  the conservative maximum-across-HUD-areas aggregation
 
 ## Shipped Product
 
