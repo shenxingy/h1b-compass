@@ -1,9 +1,17 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Slider as SliderPrimitive } from "@base-ui/react/slider"
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-import { cn } from "@/lib/utils"
+type SliderProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "defaultValue" | "onChange" | "type" | "value"
+> & {
+  defaultValue?: readonly number[];
+  value?: readonly number[];
+  onValueChange?: (value: number) => void;
+  onValueCommitted?: (value: number) => void;
+};
 
 function Slider({
   className,
@@ -11,49 +19,61 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  step = 1,
+  onValueChange,
+  onValueCommitted,
+  disabled,
   ...props
-}: SliderPrimitive.Root.Props) {
-  const thumbValues = React.useMemo(
-    () =>
-      Array.isArray(value)
-        ? value
-        : Array.isArray(defaultValue)
-          ? defaultValue
-          : [min],
-    [value, defaultValue, min]
-  )
+}: SliderProps) {
+  const current = value?.[0] ?? defaultValue?.[0] ?? Number(min);
+  const numericMin = Number(min);
+  const numericMax = Number(max);
+  const percent =
+    numericMax === numericMin
+      ? 0
+      : Math.max(
+          0,
+          Math.min(100, ((current - numericMin) / (numericMax - numericMin)) * 100),
+        );
+
+  function commit(event: React.SyntheticEvent<HTMLInputElement>) {
+    onValueCommitted?.(Number(event.currentTarget.value));
+  }
 
   return (
-    <SliderPrimitive.Root
-      className={cn("data-horizontal:w-full data-vertical:h-full", className)}
+    <div
       data-slot="slider"
-      defaultValue={defaultValue}
-      value={value}
-      min={min}
-      max={max}
-      thumbAlignment="edge"
-      {...props}
+      className={cn(
+        "relative flex h-4 w-full touch-none items-center select-none",
+        disabled && "opacity-50",
+        className,
+      )}
     >
-      <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
-        <SliderPrimitive.Track
-          data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
-        >
-          <SliderPrimitive.Indicator
-            data-slot="slider-range"
-            className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
-          />
-        </SliderPrimitive.Track>
-        {Array.from({ length: thumbValues.length }, (_, index) => (
-          <SliderPrimitive.Thumb
-            data-slot="slider-thumb"
-            key={index}
-            className="relative block size-4 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-3 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
-          />
-        ))}
-      </SliderPrimitive.Control>
-    </SliderPrimitive.Root>
-  )
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute h-1 w-full overflow-hidden rounded-full bg-muted"
+      >
+        <span
+          className="block h-full bg-primary"
+          style={{ width: `${percent}%` }}
+        />
+      </span>
+      <input
+        {...props}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={current}
+        disabled={disabled}
+        onChange={(event) => onValueChange?.(Number(event.currentTarget.value))}
+        onPointerUp={commit}
+        onKeyUp={commit}
+        onBlur={commit}
+        className="h1b-range absolute inset-0 h-4 w-full cursor-pointer appearance-none bg-transparent outline-none disabled:pointer-events-none"
+      />
+    </div>
+  );
 }
 
-export { Slider }
+export { Slider };

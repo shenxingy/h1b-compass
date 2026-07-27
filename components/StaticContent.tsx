@@ -202,7 +202,7 @@ export function StaticContent() {
                 Is this tool free?
               </h3>
               <p className="text-gray-700 leading-relaxed mt-1">
-                Yes. H1B Compass is a free, open-source tool. The source code is available
+                Yes. H1B Compass is free to use, and its source code is publicly available
                 on GitHub. No account or payment is required.
               </p>
             </div>

@@ -65,7 +65,7 @@ export default function HomePage() {
   // Transient UI state: which MSA is focused (search jump)
   const [focusMsaCode, setFocusMsaCode] = useState<string | null>(null);
   // Copy link feedback
-  const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "error">("idle");
 
   const filters: Filters = {
     salary:       params.salary,
@@ -97,10 +97,19 @@ export default function HomePage() {
     });
   }
 
-  function copyLink() {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  function focusMsa(msaCode: string) {
+    setFocusMsaCode(null);
+    requestAnimationFrame(() => setFocusMsaCode(msaCode));
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareStatus("copied");
+    } catch {
+      setShareStatus("error");
+    }
+    setTimeout(() => setShareStatus("idle"), 2000);
   }
 
   // MSA list for SearchBox (sorted alphabetically, stable)
@@ -186,7 +195,7 @@ export default function HomePage() {
           <div className="flex-1 min-w-0 max-w-xs md:max-w-sm">
             <SearchBox
               options={msaList}
-              onSelect={(code) => setFocusMsaCode(code)}
+              onSelect={focusMsa}
               placeholder="Jump to metro area..."
             />
           </div>
@@ -203,11 +212,19 @@ export default function HomePage() {
             DOL OFLC 7/2026–6/2027
           </span>
           <button
+            type="button"
             onClick={copyLink}
+            aria-label={
+              shareStatus === "copied"
+                ? "Link copied"
+                : shareStatus === "error"
+                  ? "Unable to copy link"
+                  : "Copy shareable link"
+            }
             title="Copy shareable link"
-            className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded px-2 py-1 transition-colors"
+            className="flex h-8 items-center gap-1 rounded border border-gray-200 px-2 text-xs text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
           >
-            {copied ? (
+            {shareStatus === "copied" ? (
               <svg className="w-3.5 h-3.5 text-green-600" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
               </svg>
@@ -217,7 +234,20 @@ export default function HomePage() {
                 <path d="M11.603 7.963a.75.75 0 00-.977 1.138 2.5 2.5 0 01.142 3.667l-3 3a2.5 2.5 0 01-3.536-3.536l1.225-1.224a.75.75 0 00-1.061-1.06l-1.224 1.224a4 4 0 105.656 5.656l3-3a4 4 0 00-.225-5.865z" />
               </svg>
             )}
-            <span className="hidden sm:inline">{copied ? "Copied!" : "Share"}</span>
+            <span className="hidden sm:inline">
+              {shareStatus === "copied"
+                ? "Copied!"
+                : shareStatus === "error"
+                  ? "Copy failed"
+                  : "Share"}
+            </span>
+            <span className="sr-only" aria-live="polite">
+              {shareStatus === "copied"
+                ? "Shareable link copied to clipboard"
+                : shareStatus === "error"
+                  ? "Unable to copy the shareable link"
+                  : ""}
+            </span>
           </button>
         </div>
       </header>

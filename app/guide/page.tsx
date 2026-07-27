@@ -30,13 +30,13 @@ const breadcrumbJsonLd = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://h1b-compass.vercel.app",
+      item: "https://h1b.alexshen.dev",
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "How to Choose Your H1B Worksite",
-      item: "https://h1b-compass.vercel.app/guide",
+      item: "https://h1b.alexshen.dev/guide",
     },
   ],
 };

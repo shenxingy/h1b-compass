@@ -2,9 +2,9 @@
 > Free interactive tool for exploring 2026–27 DOL prevailing wages across 393 US metro areas and 846 official occupations.
 
 ## Features
-- [Wage Map](https://h1b-compass.vercel.app/): Interactive choropleth map showing wage surplus/deficit by metro area
-- [Worksite Guide](https://h1b-compass.vercel.app/guide): How to choose the best H1B worksite
-- [About & Methodology](https://h1b-compass.vercel.app/about): Data sources and methodology
+- [Wage Map](https://h1b.alexshen.dev/): Interactive choropleth map showing wage surplus/deficit by metro area
+- [Worksite Guide](https://h1b.alexshen.dev/guide): How to choose the best H1B worksite
+- [About & Methodology](https://h1b.alexshen.dev/about): Data sources and methodology
 
 ## Capabilities
 - Search 846 official SOC occupations across 22 civilian occupational groups

@@ -5,7 +5,7 @@ Interactive choropleth map for exploring H1B prevailing wages across US metro ar
 
 ## Tech Stack
 - **Framework**: Next.js 16 (App Router, `"use client"` for interactive components)
-- **UI**: React 19, Tailwind v4, `@base-ui/react` (headless Select/Slider/Button)
+- **UI**: React 19, Tailwind v4, `@base-ui/react` (Select/Button), native range sliders
 - **Map**: Leaflet 1.9 (dynamically imported, SSR disabled)
 - **State**: `nuqs` for URL query params; local `useState` for slider buffering
 - **Data**: Static catalog + lazy-loaded JSON/GeoJSON served from `public/data/`
@@ -17,6 +17,7 @@ app/              Next.js App Router (layout, page, globals.css)
 components/       React components
   ui/             Headless UI wrappers (select, slider, button, badge)
   FilterPanel.tsx Filter sidebar (salary slider, SOC/level dropdowns, toggles)
+  OccupationPicker.tsx Searchable official SOC picker + curated collections
   Map.tsx         Leaflet choropleth + drive zone circle
   ResultsList.tsx Sorted MSA table with CSV export
   HomePage.tsx    Layout + URL state + data wiring
@@ -30,7 +31,8 @@ public/data/
   occupations.json Generated official SOC catalog and data-version metadata
   wages/          One DOL OFLC wage JSON file per SOC code (lazy-loaded)
   msas.geojson    US MSA boundaries (GeoJSON FeatureCollection)
-scripts/          Python data pipeline (fetch_bls.py, fetch_boundaries.py)
+scripts/          Python data pipeline (fetch_bls.py, fetch_fmr.py, fetch_boundaries.py)
+tests/e2e/        Playwright interaction and responsive coverage matrix
 ```
 
 ## Commands
@@ -39,7 +41,14 @@ npm run dev      # Dev server — MUST use -H 127.0.0.1 (port-allocation policy)
 npm run build    # Production build
 npm run lint     # ESLint
 npx tsc --noEmit # Type check
+npm run test:e2e # 320/390/768/1024/1440 browser matrix
 ```
+
+## Design System
+
+Read `DESIGN.md` before changing UI. It defines the responsive layout,
+component behavior contracts, z-index layers, accessibility rules, and the
+design decisions log.
 
 ## Port Binding Rule
 
@@ -66,8 +75,8 @@ All `<Select>` components use `modal={false}` to prevent Base UI's focus trap fr
 blocking map drag on touch devices.
 
 ### Toggle component
-The Toggle `<label>` has `onClick` with `e.preventDefault()` to suppress the browser's
-label-activation synthesized click (which would double-fire onChange).
+Each toggle is one full-width `<button role="switch">`. Do not wrap it in a
+clickable label or add a second click handler.
 
 ## DON'T
 - Don't import `useEffect` just to call `setState` — use "setState during render" pattern
@@ -79,4 +88,4 @@ label-activation synthesized click (which would double-fire onChange).
 ## Auto-Promoted Rules
 <!-- Promoted from .claude/corrections/rules.md via /audit. -->
 
-- **Third-party library error attribution** `[auto-promoted 2026-04-19 from 2026-03-31 console-error-attribution]`: When a console error stack frame points to our component (e.g. `slider.tsx:48`) but our code at that location contains no problematic pattern (no `<script>` tags, no `innerHTML`, etc.), the bug is in the third-party library we call — not in our usage. Investigate the library's source. Example: Base UI `SliderPrimitive.Thumb` internally uses `innerHTML` for a script tag, triggering React 19's "Encountered a script tag" warning at our JSX call site.
+- **Third-party library error attribution** `[auto-promoted 2026-04-19 from 2026-03-31 console-error-attribution]`: When a console error stack points to a wrapper component but the wrapper contains no problematic pattern, inspect the dependency source before changing the caller. The former Base UI Slider warning was resolved on 2026-07-27 by replacing that isolated primitive with the native range wrapper.

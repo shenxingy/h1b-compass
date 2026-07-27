@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export interface MsaOption {
   msaCode: string;
@@ -19,6 +19,7 @@ export function SearchBox({ options, onSelect, placeholder = "Search metro area.
   const [highlighted, setHighlighted] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
 
   const filtered =
     query.length < 2
@@ -62,6 +63,16 @@ export function SearchBox({ options, onSelect, placeholder = "Search metro area.
         <input
           ref={inputRef}
           type="text"
+          role="combobox"
+          aria-label="Search metro areas"
+          aria-autocomplete="list"
+          aria-expanded={open && filtered.length > 0}
+          aria-controls={listboxId}
+          aria-activedescendant={
+            open && filtered[highlighted]
+              ? `${listboxId}-option-${highlighted}`
+              : undefined
+          }
           value={query}
           onChange={(e) => { setQuery(e.target.value); setOpen(true); setHighlighted(0); }}
           onFocus={() => { if (query.length >= 2) setOpen(true); }}
@@ -71,7 +82,9 @@ export function SearchBox({ options, onSelect, placeholder = "Search metro area.
         />
         {query && (
           <button
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            type="button"
+            aria-label="Clear metro search"
+            className="absolute right-0.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
             onClick={() => { setQuery(""); setOpen(false); inputRef.current?.focus(); }}
           >
             <svg className="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -82,9 +95,17 @@ export function SearchBox({ options, onSelect, placeholder = "Search metro area.
       </div>
 
       {open && filtered.length > 0 && (
-        <ul className="absolute top-full mt-1 w-full max-h-60 overflow-auto bg-white border border-gray-200 rounded-lg shadow-lg z-[500] py-1">
+        <ul
+          id={listboxId}
+          role="listbox"
+          aria-label="Matching metro areas"
+          className="absolute top-full mt-1 w-full max-h-60 overflow-auto bg-white border border-gray-200 rounded-lg shadow-lg z-[500] py-1"
+        >
           {filtered.map((opt, i) => (
             <li
+              id={`${listboxId}-option-${i}`}
+              role="option"
+              aria-selected={i === highlighted}
               key={opt.msaCode}
               className={`px-3 py-1.5 text-sm cursor-pointer ${
                 i === highlighted ? "bg-blue-50 text-blue-900" : "text-gray-700 hover:bg-gray-50"

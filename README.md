@@ -4,7 +4,9 @@ Interactive map for finding the best H1B worksite by DOL prevailing wage.
 
 Enter your salary, pick your job category and wage level, and instantly see which metro areas (MSAs) qualify — colored by how much surplus you have over the prevailing wage. Add a drive-zone filter to focus on areas within a given radius of your home city.
 
-**Live:** [h1b-compass.vercel.app](https://h1b-compass.vercel.app)
+**Live:** [h1b.alexshen.dev](https://h1b.alexshen.dev)
+
+![H1B Compass map and occupation coverage](public/og.png)
 
 ## Data
 
@@ -12,6 +14,12 @@ Enter your salary, pick your job category and wage level, and instantly see whic
 - **Occupations**: 846 official SOC occupations with complete L1–L4 wages
 - **Boundaries**: 2025 US Census CBSA GeoJSON
 - **Rent**: HUD FY2026 Fair Market Rents, including May 2026 revisions
+
+The OFLC package lists 848 occupations. H1B Compass exposes the 846 with
+complete Level 1–4 wages; Legislators and Prosthodontists are excluded because
+the source does not publish all four levels. Occupations use SOC codes.
+“All Industries” describes the wage estimate scope—it is not a NAICS
+employer-industry filter.
 
 The generated data files are committed so production builds are reproducible.
 Regenerate them when refreshing an upstream source:
@@ -49,11 +57,21 @@ graph LR
 
 ```bash
 npm install
-npm run dev       # http://localhost:3000
+npm run dev       # http://127.0.0.1:3004
 npm run build     # production build
 npm run lint      # ESLint
 npx tsc --noEmit  # type check
+npm run test:e2e  # 320/390/768/1024/1440 Playwright interaction matrix
 ```
+
+See [DESIGN.md](DESIGN.md) for responsive and interaction contracts and
+[VERIFY.md](VERIFY.md) for the current coverage record.
+
+## Deployment
+
+The GitHub `main` branch is connected to the Vercel `h1b-compass` project.
+Every push to `main` creates a production deployment and updates
+`h1b.alexshen.dev`.
 
 ## Stack
 

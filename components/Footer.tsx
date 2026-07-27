@@ -36,7 +36,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  GitHub (Open Source)
+                  GitHub (Source)
                 </a>
               </li>
             </ul>

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://h1b-compass.vercel.app";
+const BASE_URL = "https://h1b.alexshen.dev";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

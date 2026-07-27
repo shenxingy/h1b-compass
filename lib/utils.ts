@@ -113,8 +113,8 @@ export function formatSurplus(n: number): string {
 
 // ─── Rent FMR Colors ─────────────────────────────────────────────────────────
 
-/** 2BR FMR tiers → color (affordable = green, expensive = red) */
-const RENT_STOPS = [
+/** Monthly FMR tiers → color (affordable = green, expensive = red). */
+export const RENT_COLOR_STOPS = [
   { threshold: 4000,  color: "#dc2626" }, // red-600 — very expensive
   { threshold: 2500,  color: "#ea580c" }, // orange-600
   { threshold: 1500,  color: "#ca8a04" }, // yellow-600
@@ -123,10 +123,10 @@ const RENT_STOPS = [
 ] as const;
 
 export function getRentColor(fmr: number): string {
-  for (const stop of RENT_STOPS) {
+  for (const stop of RENT_COLOR_STOPS) {
     if (fmr >= stop.threshold) return stop.color;
   }
-  return RENT_STOPS[RENT_STOPS.length - 1].color;
+  return RENT_COLOR_STOPS[RENT_COLOR_STOPS.length - 1].color;
 }
 
 /** Get FMR value from rent record for the given bedroom count. */

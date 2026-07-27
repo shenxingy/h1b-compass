@@ -45,6 +45,8 @@ export function Map({
   const layerRef = useRef<LeafletGeoJSON | null>(null);
   const circleLayerRef = useRef<Circle | null>(null);
   const activeFeatureRef = useRef<L.Path | null>(null);
+  const layerRequestRef = useRef(0);
+  const circleRequestRef = useRef(0);
   // msaCode → feature layer, populated in renderLayer's onEachFeature
   const featureLayersRef = useRef<Record<string, L.Path>>({});
 
@@ -91,6 +93,8 @@ export function Map({
     init();
     return () => {
       destroyed = true;
+      layerRequestRef.current += 1;
+      circleRequestRef.current += 1;
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -131,7 +135,9 @@ export function Map({
 
   async function renderLayer() {
     if (!mapRef.current) return;
+    const requestId = ++layerRequestRef.current;
     const L = (await import("leaflet")).default;
+    if (requestId !== layerRequestRef.current || !mapRef.current) return;
 
     if (layerRef.current) {
       layerRef.current.remove();
@@ -235,11 +241,13 @@ export function Map({
         });
 
         // Touch: tap to highlight + show tooltip, tap elsewhere to deselect
-        featureLayer.on("click", function (this: L.Path) {
+        featureLayer.on("click", function (this: L.Path, event) {
+          L.DomEvent.stopPropagation(event);
           if (activeFeatureRef.current && activeFeatureRef.current !== this) {
             layer.resetStyle(activeFeatureRef.current);
           }
           this.setStyle({ weight: 2, color: "#1d4ed8" });
+          this.openTooltip();
           activeFeatureRef.current = this;
         });
       },
@@ -251,7 +259,9 @@ export function Map({
 
   async function renderCircle() {
     if (!mapRef.current) return;
+    const requestId = ++circleRequestRef.current;
     const L = (await import("leaflet")).default;
+    if (requestId !== circleRequestRef.current || !mapRef.current) return;
 
     if (circleLayerRef.current) {
       circleLayerRef.current.remove();
@@ -278,6 +288,8 @@ export function Map({
   return (
     <div
       ref={containerRef}
+      role="application"
+      aria-label="Interactive prevailing wage map"
       className="w-full h-full rounded-xl overflow-hidden"
       style={{ minHeight: "200px" }}
     />

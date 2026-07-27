@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ORIGIN_CITIES, WAGE_LEVEL_LABELS } from "@/lib/constants";
 import type { BedroomCount, Filters, OccupationCatalog, WageLevel } from "@/lib/types";
-import { bedroomLabel, formatCurrency } from "@/lib/utils";
+import { bedroomLabel, formatCurrency, RENT_COLOR_STOPS } from "@/lib/utils";
 import { OccupationPicker } from "@/components/OccupationPicker";
 import {
   Select,
@@ -67,25 +67,26 @@ export function FilterPanel({
 
   return (
     <div className="flex flex-col gap-5 p-4 md:p-5 bg-white rounded-xl shadow-sm border border-gray-100">
-      {/* Header — mobile: tap to expand/collapse, desktop: always open */}
+      {/* Desktop header is static; mobile header is the disclosure control. */}
+      <div className="hidden items-center justify-between md:flex">
+        <FilterHeader
+          qualifyingCount={qualifyingCount}
+          totalCount={totalCount}
+          expanded
+        />
+      </div>
       <button
-        className="flex items-center justify-between w-full text-left md:cursor-default"
+        type="button"
+        className="flex min-h-8 w-full items-center justify-between rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:hidden"
         onClick={() => setMobileOpen((o) => !o)}
         aria-expanded={mobileOpen}
+        aria-controls="filter-panel-body"
       >
-        <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Filters</h2>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-green-700 border-green-300 bg-green-50">
-            {qualifyingCount} qualifying
-          </Badge>
-          <Badge variant="outline" className="text-gray-500 hidden sm:inline-flex">
-            {totalCount} total
-          </Badge>
-          {/* Chevron: mobile only */}
-          <span className="md:hidden text-gray-400 text-xs ml-1">
-            {mobileOpen ? "▲" : "▼"}
-          </span>
-        </div>
+        <FilterHeader
+          qualifyingCount={qualifyingCount}
+          totalCount={totalCount}
+          expanded={mobileOpen}
+        />
       </button>
 
       {/* Compact summary chips — mobile collapsed state only */}
@@ -106,7 +107,10 @@ export function FilterPanel({
       )}
 
       {/* Full filter body — hidden on mobile when collapsed */}
-      <div className={`flex flex-col gap-5${mobileOpen ? "" : " max-h-0 overflow-hidden md:max-h-none"}`}>
+      <div
+        id="filter-panel-body"
+        className={`${mobileOpen ? "flex" : "hidden"} flex-col gap-5 md:flex`}
+      >
 
       {/* Salary Slider */}
       <div className="space-y-2">
@@ -117,6 +121,7 @@ export function FilterPanel({
           </span>
         </div>
         <Slider
+          aria-label="Annual salary"
           min={60000}
           max={300000}
           step={5000}
@@ -152,7 +157,7 @@ export function FilterPanel({
           onValueChange={(v) => v && set("wageLevel", v as WageLevel)}
           modal={false}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger aria-label="Wage level" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -191,7 +196,7 @@ export function FilterPanel({
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-gray-600">Origin city</label>
               <Select value={filters.originName} onValueChange={(v) => v && setOriginCity(v)} modal={false}>
-                <SelectTrigger className="w-full h-8 text-xs">
+                <SelectTrigger aria-label="Origin city" className="w-full h-8 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,6 +218,7 @@ export function FilterPanel({
                 </span>
               </div>
               <Slider
+                aria-label="Maximum drive distance"
                 min={50}
                 max={600}
                 step={25}
@@ -236,7 +242,11 @@ export function FilterPanel({
           checked={filters.showRentLayer}
           onChange={(v) => set("showRentLayer", v)}
           label="Rent layer"
-          hint={rentLoading ? "Loading rent data..." : "HUD FY2026 Fair Market Rent (2BR)"}
+          hint={
+            rentLoading
+              ? "Loading rent data..."
+              : `HUD FY2026 Fair Market Rent (${bedroomLabel(filters.bedroomCount)})`
+          }
           color="blue"
         />
 
@@ -248,13 +258,19 @@ export function FilterPanel({
               onValueChange={(v) => v && set("bedroomCount", Number(v) as BedroomCount)}
               modal={false}
             >
-              <SelectTrigger className="w-full h-8 text-xs">
-                <SelectValue />
+              <SelectTrigger aria-label="Bedroom count" className="w-full h-8 text-xs">
+                <SelectValue>
+                  {filters.bedroomCount === 0
+                    ? "Studio"
+                    : `${filters.bedroomCount} bedroom${
+                        filters.bedroomCount === 1 ? "" : "s"
+                      }`}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {([0, 1, 2, 3, 4] as BedroomCount[]).map((br) => (
                   <SelectItem key={br} value={String(br)}>
-                    {bedroomLabel(br)} ({br === 0 ? "Studio" : `${br}-bedroom`})
+                    {br === 0 ? "Studio" : `${br} bedroom${br === 1 ? "" : "s"}`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -267,14 +283,27 @@ export function FilterPanel({
       <div className="pt-2 border-t border-gray-100">
         <p className="text-xs font-medium text-gray-500 mb-2">Visualization guide</p>
         <div className="space-y-1.5">
-          <p className="text-xs text-gray-500 font-medium">Fill color = wage surplus</p>
-          {[
-            { color: "#16a34a", label: "> $40K surplus" },
-            { color: "#65a30d", label: "$20K–$40K surplus" },
-            { color: "#ca8a04", label: "$5K–$20K surplus" },
-            { color: "#ea580c", label: "$0–$5K surplus" },
-            { color: "#dc2626", label: "Below your salary" },
-          ].map(({ color, label }) => (
+          <p className="text-xs text-gray-500 font-medium">
+            {filters.showRentLayer
+              ? `Fill color = ${bedroomLabel(filters.bedroomCount)} monthly FMR`
+              : "Fill color = wage surplus"}
+          </p>
+          {(filters.showRentLayer
+            ? [
+                { color: RENT_COLOR_STOPS[0].color, label: "$4,000+ / month" },
+                { color: RENT_COLOR_STOPS[1].color, label: "$2,500–$3,999 / month" },
+                { color: RENT_COLOR_STOPS[2].color, label: "$1,500–$2,499 / month" },
+                { color: RENT_COLOR_STOPS[3].color, label: "$1,000–$1,499 / month" },
+                { color: RENT_COLOR_STOPS[4].color, label: "Under $1,000 / month" },
+              ]
+            : [
+                { color: "#16a34a", label: "> $40K surplus" },
+                { color: "#65a30d", label: "$20K–$40K surplus" },
+                { color: "#ca8a04", label: "$5K–$20K surplus" },
+                { color: "#ea580c", label: "$0–$5K surplus" },
+                { color: "#dc2626", label: "Below your salary" },
+              ]
+          ).map(({ color, label }) => (
             <div key={color} className="flex items-center gap-2">
               <span
                 className="inline-block w-3 h-3 rounded-sm flex-shrink-0"
@@ -283,6 +312,12 @@ export function FilterPanel({
               <span className="text-xs text-gray-600">{label}</span>
             </div>
           ))}
+          {filters.showRentLayer && (
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-3 w-3 flex-shrink-0 rounded-sm bg-gray-300" />
+              <span className="text-xs text-gray-600">No rent data</span>
+            </div>
+          )}
           <div className="flex items-center gap-2 mt-2">
             <span className="inline-block w-3 h-3 rounded-sm flex-shrink-0 bg-blue-200 border border-blue-400" />
             <span className="text-xs text-gray-600">Opacity = within drive zone</span>
@@ -291,6 +326,35 @@ export function FilterPanel({
       </div>
       </div> {/* end collapsible body */}
     </div>
+  );
+}
+
+function FilterHeader({
+  qualifyingCount,
+  totalCount,
+  expanded,
+}: {
+  qualifyingCount: number;
+  totalCount: number;
+  expanded: boolean;
+}) {
+  return (
+    <>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-700">
+        Filters
+      </h2>
+      <div className="flex items-center gap-2">
+        <Badge variant="outline" className="border-green-300 bg-green-50 text-green-700">
+          {qualifyingCount} qualifying
+        </Badge>
+        <Badge variant="outline" className="hidden text-gray-500 sm:inline-flex">
+          {totalCount} total
+        </Badge>
+        <span aria-hidden="true" className="ml-1 text-xs text-gray-400 md:hidden">
+          {expanded ? "▲" : "▼"}
+        </span>
+      </div>
+    </>
   );
 }
 
@@ -311,14 +375,16 @@ function Toggle({
 }) {
   const activeColor = color === "green" ? "bg-green-600" : "bg-blue-600";
   return (
-    // onClick on label makes the full row tappable (not just the 20px switch).
-    // e.preventDefault() stops the browser's label-activation synthesized click on the
-    // button (which would bubble back to the label and fire onChange a second time).
-    <label className="flex items-start gap-3 cursor-pointer select-none" onClick={(e) => { e.preventDefault(); onChange(!checked); }}>
-      <button
-        role="switch"
-        aria-checked={checked}
-        className={`mt-0.5 relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 ${
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="group flex w-full cursor-pointer select-none items-start gap-3 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
+    >
+      <span
+        aria-hidden="true"
+        className={`mt-0.5 relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors ${
           checked ? activeColor : "bg-gray-200"
         }`}
       >
@@ -327,11 +393,11 @@ function Toggle({
             checked ? "translate-x-5" : "translate-x-1"
           }`}
         />
-      </button>
+      </span>
       <div>
         <span className="text-sm text-gray-700">{label}</span>
         {hint && <p className="text-xs text-gray-400 mt-0.5">{hint}</p>}
       </div>
-    </label>
+    </button>
   );
 }

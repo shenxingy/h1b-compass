@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const BASE_URL = "https://h1b-compass.vercel.app";
+const BASE_URL = "https://h1b.alexshen.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -171,7 +171,7 @@ const jsonLd = {
           name: "Is this tool free?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. H1B Compass is a free, open-source tool. The source code is available on GitHub. No account or payment is required.",
+            text: "Yes. H1B Compass is free to use, and its source code is publicly available on GitHub. No account or payment is required.",
           },
         },
       ],

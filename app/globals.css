@@ -128,3 +128,48 @@
     @apply font-sans;
   }
 }
+
+/* Leaflet's default touch controls are too small for reliable phone input. */
+.leaflet-touch .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+}
+
+.h1b-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.h1b-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  appearance: none;
+  border: 1px solid var(--ring);
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.h1b-range::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.h1b-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ring);
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.h1b-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 45%);
+}
+
+.h1b-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgb(96 165 250 / 45%);
+}

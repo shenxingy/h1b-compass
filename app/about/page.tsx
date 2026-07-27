@@ -30,13 +30,13 @@ const breadcrumbJsonLd = {
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://h1b-compass.vercel.app",
+      item: "https://h1b.alexshen.dev",
     },
     {
       "@type": "ListItem",
       position: 2,
       name: "About & Methodology",
-      item: "https://h1b-compass.vercel.app/about",
+      item: "https://h1b.alexshen.dev/about",
     },
   ],
 };
@@ -68,7 +68,8 @@ export default function AboutPage() {
           <section className="space-y-3">
             <h2 className="text-2xl font-bold text-gray-900">What Is H1B Compass?</h2>
             <p className="text-gray-700 leading-relaxed">
-              H1B Compass is a free, open-source interactive tool that visualizes DOL
+              H1B Compass is a free interactive tool with publicly available source code
+              that visualizes DOL
               prevailing wages across 393 US Metropolitan Statistical Areas (MSAs). It
               helps H1B visa applicants and sponsoring employers compare wage requirements
               by location, identify worksites where a given salary provides the most

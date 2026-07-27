@@ -1,95 +1,107 @@
-# H1B Compass — Verification Checklist
+# H1B Compass Verification Matrix
 
-## Convergence: all ⬜ → ✅ or ⚠ before calling done
+**Coverage:** 47 ✅, 0 ❌, 1 ⚠
 
----
+**Last full pass:** 2026-07-27
 
-## Baseline (must always pass)
+**Executable suite:** `npm run test:e2e`
 
-- [x] **type-check** — `npx tsc --noEmit` exits 0
-- [x] **build** — `npm run build` exits 0, no TypeScript errors
-- [x] **lint** — `npm run lint` exits 0, no ESLint errors
+The Playwright suite runs the same product journeys at 320×568, 390×844,
+768×1024, 1024×768, and 1440×1000. Desktop-only option exhaustiveness and
+phone-only disclosure tests are intentionally skipped in viewports where the
+corresponding behavior does not exist.
 
----
+## Baseline
 
-## Interaction (Playwright E2E @ 127.0.0.1:3004 — 12/12 pass)
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| B1 | TypeScript | ✅ | `npx tsc --noEmit` |
+| B2 | ESLint | ✅ | `npm run lint` |
+| B3 | Production build | ✅ | `npm run build`; all app routes prerender |
+| B4 | Python data generators | ✅ | `python3 -m py_compile scripts/*.py` |
+| B5 | Browser matrix | ✅ | 60 Playwright project cases; 53 run, 7 intentional viewport skips; zero console/page errors |
+| B6 | Development overlay | ✅ | native range wrapper removes Base UI Slider/React 19 script warning |
+| B7 | Production dependency audit | ⚠ | Next upgraded to 16.2.12; four no-fix PostCSS/Sharp transitive advisories are tracked in TODO P4 |
 
-- [x] **page loads** — HTTP 200, H1B Compass title present
-- [x] **map renders** — Leaflet choropleth visible
-- [x] **filter panel visible** — Filters, salary slider, SOC select, toggles all present
-- [x] **salary slider found** — range input present
-- [x] **rent toggle found** — present in FilterPanel
-- [x] **drive zone toggle found** — present in FilterPanel
-- [x] **qualifying toggle clickable** — toggles without error
-- [x] **rent toggle updates URL** — `?rent=true` appended
-- [x] **drive zone toggle updates URL** — `?drive=true` appended
-- [x] **CSV export button found** — present in ResultsList
-- [x] **SOC combobox found** — Select component with role="combobox"
-- [x] **no relevant console errors** — only Next.js 16 internal script warning (not our code)
+## Responsive Design
 
----
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| R1 | 320px small phone | ✅ | no horizontal overflow; header controls do not overlap |
+| R2 | 390px phone | ✅ | map + collapsed filters + results remain independently usable |
+| R3 | 768px tablet | ✅ | 320px rail and map render without overlap |
+| R4 | 1024px laptop | ✅ | desktop controls, table, and map remain visible |
+| R5 | 1440px desktop | ✅ | full header metadata and map/rail layout render correctly |
+
+## Occupation Picker
+
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| O1 | Trigger and truthful defaults | ✅ | opens to All occupations + All occupational groups |
+| O2 | Curated collections | ✅ | Technology 22, Environment & Energy 16, Finance & Economics 21 |
+| O3 | Search coverage | ✅ | official title, alias, and SOC code; “machine learning engineer” → 15-2051 |
+| O4 | Keyboard behavior | ✅ | ArrowUp/Down, Home, End, Enter, Escape |
+| O5 | Dismiss behavior | ✅ | Escape, outside pointer, Close button |
+| O6 | Focus and scroll restoration | ✅ | trigger remains focused and in viewport after selection |
+| O7 | Rapid switching | ✅ | environment → finance → technology settles on final SOC with no stale map/error |
+
+## Filter and Button Behavior
+
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| C1 | Mobile filter disclosure | ✅ | `aria-expanded` matches visibility; collapsed controls leave accessibility tree |
+| C2 | Salary slider | ✅ | named range input, local drag state, URL commit |
+| C3 | Wage levels | ✅ | L1, L2, L3, and L4 options round-trip |
+| C4 | Qualifying switch | ✅ | full-row button, keyboard/pointer state and `q` URL |
+| C5 | Drive switch | ✅ | reveals origin/radius and updates `drive` URL |
+| C6 | Origin options | ✅ | all 14 cities selected end-to-end |
+| C7 | Radius slider | ✅ | named thumb and committed `radius` URL |
+| C8 | Rent switch | ✅ | independent rent mode and `rent` URL |
+| C9 | Bedroom options | ✅ | Studio through 4 bedrooms; human-readable selected value and dynamic legend |
+
+## Map, Search, Results, and Sharing
+
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| M1 | Map render | ✅ | Leaflet choropleth visible at every viewport |
+| M2 | Map zoom controls | ✅ | zoom in/out clickable; 40×40px on touch |
+| M3 | Polygon interaction | ✅ | click/tap highlight and tooltip; empty map clears active feature |
+| M4 | Async layer ordering | ✅ | request counter prevents stale render after rapid state changes |
+| M5 | Metro search | ✅ | listbox, keyboard navigation, Enter selection, clear button |
+| M6 | Search repeat | ✅ | selecting the same MSA again retriggers map/result focus |
+| M7 | CSV export | ✅ | browser download and filename verified |
+| M8 | Share | ✅ | clipboard value, Copied feedback, ARIA live state |
 
 ## Data Integrity
 
-- [x] **occupation catalog loads** — 846 official occupations with complete L1–L4 wages across 22 civilian SOC major groups
-- [x] **lazy wage files load** — one compact JSON per occupation; default Software Developers file has 530 wage areas and aligns with all 393 M1 CBSAs
-- [x] **msas.geojson loads** — 935 features (393 M1 Metro Divisions + 542 M2 Metro Statistical Areas)
-- [x] **rent.json loads** — 2353 CBSAs, all 5 bedroom types (fmr_0–fmr_4); 393 M1 geo codes align perfectly; 542 M2 have no FMR (expected)
-- [x] **SOC coverage** — 846 wage files match the catalog; Legislators and Prosthodontists are explicitly excluded because the source lacks complete L1–L4 wages
-- [x] **occupation search** — official title, alias, and SOC-code search; major-group filter; Technology, Environment & Energy, and Finance & Economics shortcuts
-- [x] **bedroom count selector** — rent layer shows 0BR (Studio), 1BR, 2BR, 3BR, 4BR options; map + table + CSV all reflect selected bedroom type
-- [x] **major MSA spot checks** (2026-07-27, default SOC 15-1252 Software Developers):
-  - SF (41860): wage L2=$165,131, Studio=$2,485, 1BR=$2,977, 2BR=$3,604, 3BR=$4,604/mo
-  - LA (31080): wage L2=$134,202, 2BR FMR=$3,236/mo
-  - DC (47900): wage L2=$127,462, Studio=$1,953, 1BR=$2,015, 2BR=$2,246, 3BR=$2,835/mo
-  - Chicago (16980): wage L2=$117,083, 2BR FMR=$2,050/mo
-- [x] **surplus color** — green when salary > prevailing, red when salary < prevailing
-- [x] **rent color** — green = low FMR (affordable), red = high FMR (expensive)
-- [x] **drive zone filter** — haversine distance + dimming (not hiding)
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| D1 | Occupation catalog | ✅ | 846 occupations; all 22 civilian major-group filters looped end-to-end |
+| D2 | Source exclusions | ✅ | 11-1031 and 29-1024 explicitly excluded for incomplete L1–L4 data |
+| D3 | Wage files | ✅ | exactly 846 files; positive, monotonic L1–L4 values |
+| D4 | Metro wage mapping | ✅ | default SOC covers all 393 M1 CBSAs |
+| D5 | Rent mapping | ✅ | 2,353 areas; all 393 M1 CBSAs; five revised FY2026 values checked |
+| D6 | Boundaries | ✅ | Census 2025 file with 935 features (393 M1, 542 M2) |
+| D7 | Default lottery distribution | ✅ | $110K: none 5, L1 76, L2 235, L3 69, L4 8 |
 
----
+## Edge Cases, Documentation, and Delivery
 
-## Edge Cases
+| ID | Checkpoint | Status | Evidence |
+|---|---|---|---|
+| P1 | Invalid SOC URL | ✅ | falls back to Software Developers without broken map/results |
+| P2 | Empty results/data | ✅ | explanatory empty state; missing wage/rent areas use gray/no-data state |
+| P3 | Static routes and links | ✅ | `/about`, `/guide`, footer navigation responsive and current |
+| P4 | Design documentation | ✅ | `DESIGN.md` tokens, responsive contracts, hard rules, decisions log |
+| P5 | Maintenance/deployment docs | ✅ | README, CLAUDE, TODO, CI workflow, and Vercel auto-deploy path synchronized |
 
-- [x] **empty wage data** — 542 M2 MSAs show gray fill + "No data" tooltip (expected)
-- [x] **empty rent data** — same 542 M2 MSAs show "No rent data" in rent mode (expected)
-- [x] **large salary (>$300K)** — slider max 300K, number type prevents overflow
-- [x] **zero results** — "No areas match current filters" message shown
-- [x] **rent toggle + qualifying filter** — rent mode bypasses qualifying filter (independent views); map bypasses via early return in `showRentLayer` branch; ResultsList bypasses via `!filters.showRentLayer` guard in `displayResults`
+## Reproduction Commands
 
----
-
-## VPN Domain Access
-
-- [x] **h1b-compass.internal.scam.ai resolves** — Next.js Turbopack cross-origin blocking resolved via `allowedDevOrigins` in `next.config.ts` (prevents "Blocked cross-origin request to Next.js dev resource /_next/webpack-hmr")
-
-## New Features (2026-04-08)
-
-- [x] **search box present** — SearchBox renders in global header when geojson is loaded
-- [x] **search filters MSA list** — input with ≥2 chars shows filtered dropdown (z-[500] clears Leaflet overlayPane at 400)
-- [x] **search keyboard nav** — ArrowUp/Down/Enter/Escape handled; outside click closes
-- [x] **search → map pan** — onSelect sets `focusMsaCode`, Map `useEffect` calls `setView(centroid, 7)` + 2s blue border highlight
-- [x] **search → results scroll** — ResultsList `scrollIntoView` on `id="msa-row-{msaCode}"` row; focused row highlighted blue-50
-- [x] **lottery badge data** — `getLotteryLevel(wages, salary)` returns highest level where salary ≥ prevailing wage; 3 MSAs return null at $110K (salary below L1), 53 return L1, 213 L2, 110 L3, 14 L4 (validated against wages.json)
-- [x] **lottery badge display** — colored pill in Area column: 4x=green, 3x=blue, 2x=amber, 1x=gray; absent when lotteryLevel undefined
-- [x] **lottery header hint** — header shows dominant lottery level for qualifying MSAs (e.g. "2x lottery" at default $110K / L2 / 15-1252)
-- [x] **net surplus computed** — `netSurplus = surplus − fmr×12` always computed when rent data available; fmr always included in MsaResult (not gated by showRentLayer)
-- [x] **Net/yr column in rent mode** — `hasNetSurplus` guard: column only appears when `showRentLayer=true` AND at least one result has netSurplus; colored by `getColor(netSurplus)`
-- [x] **rent mode sort** — sorts by netSurplus descending when data available (livability-first); fallback to FMR desc
-- [x] **Net/yr in CSV export** — CSV headers include "Net Surplus/yr" in rent mode
-- [x] **share button** — "Share" button in header; `navigator.clipboard.writeText(window.location.href)`; 2s "Copied!" + checkmark feedback
-- [x] **share button URL** — nuqs encodes all filter state into URL; copied link fully restores filter state on open
-
----
-
-## ⚠ Known Limitations
-
-- [ ] FBI UCR crime data layer — not yet integrated (P1)
-- [ ] Age/family-structure income guidance — not yet integrated (P2)
-- [ ] LLM chat-in-UI — not yet integrated (P3)
-- [ ] Dynamic color legend — legend stays on wage colors; rent mode has no legend (P2)
-- [ ] **Base UI script warning** — `@base-ui/react` slider Thumb component uses innerHTML for a script tag, triggering React 19 "Encountered a script tag" warning. Does not affect slider functionality. (Persists through v1.3.0 — third-party bug.)
-
----
-
-_Updated: 2026-07-27 (full occupation/data refresh review pass)_
+```bash
+npm ci
+npx playwright install chromium
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run test:e2e
+python3 -m py_compile scripts/fetch_bls.py scripts/fetch_boundaries.py scripts/fetch_fmr.py
+```
