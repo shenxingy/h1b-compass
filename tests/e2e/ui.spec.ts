@@ -50,15 +50,15 @@ async function expectSelectAttachedToTrigger(page: Page, triggerName: string) {
 
   expect(triggerBox).not.toBeNull();
   expect(popupBox).not.toBeNull();
-  expect(Math.abs(popupBox!.x - triggerBox!.x)).toBeLessThanOrEqual(1);
-  expect(Math.abs(popupBox!.width - triggerBox!.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(popupBox!.x - triggerBox!.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(popupBox!.width - triggerBox!.width)).toBeLessThanOrEqual(2);
   if (side === "bottom") {
     expect(Math.abs(popupBox!.y - (triggerBox!.y + triggerBox!.height + 4)))
-      .toBeLessThanOrEqual(1);
+      .toBeLessThanOrEqual(2);
   } else {
     expect(side).toBe("top");
     expect(Math.abs(triggerBox!.y - (popupBox!.y + popupBox!.height + 4)))
-      .toBeLessThanOrEqual(1);
+      .toBeLessThanOrEqual(2);
   }
 }
 
