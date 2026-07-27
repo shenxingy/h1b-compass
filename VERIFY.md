@@ -1,6 +1,6 @@
 # H1B Compass Verification Matrix
 
-**Coverage:** 48 ✅, 0 ❌, 1 ⚠
+**Coverage:** 49 ✅, 0 ❌, 1 ⚠
 
 **Last full pass:** 2026-07-27
 
@@ -71,6 +71,7 @@ corresponding behavior does not exist.
 | M6 | Search repeat | ✅ | selecting the same MSA again retriggers map/result focus |
 | M7 | CSV export | ✅ | browser download and filename verified |
 | M8 | Share | ✅ | clipboard value, Copied feedback, ARIA live state |
+| M9 | Feedback email | ✅ | responsive header link plus footer bug/feature mailto subjects and visible address |
 
 ## Data Integrity
 

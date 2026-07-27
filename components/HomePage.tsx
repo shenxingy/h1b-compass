@@ -16,6 +16,7 @@ import {
   LOTTERY_WEIGHTS,
   ORIGIN_CITIES,
 } from "@/lib/constants";
+import { FEEDBACK_MAILTO } from "@/lib/contact";
 import type { BedroomCount, Filters, MsaResult, WageLevel } from "@/lib/types";
 import { getFmr, getLotteryLevel, haversineDistance, getCentroid, parseState, shortName } from "@/lib/utils";
 
@@ -201,7 +202,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Right side: lottery hint + data attribution + copy link */}
+        {/* Right side: lottery hint + data attribution + feedback + copy link */}
         <div className="ml-auto flex items-center gap-2 flex-shrink-0">
           {lotteryWeightLabel && (
             <span className="hidden lg:inline-flex text-xs text-blue-600 bg-blue-50 border border-blue-200 rounded px-2 py-0.5 font-medium">
@@ -211,6 +212,23 @@ export default function HomePage() {
           <span className="text-xs text-gray-400 hidden md:block">
             DOL OFLC 7/2026–6/2027
           </span>
+          <a
+            href={FEEDBACK_MAILTO}
+            aria-label="Email H1B Compass feedback"
+            title="Report a bug or request a feature"
+            className="flex h-8 items-center gap-1 rounded border border-gray-200 px-2 text-xs text-gray-500 transition-colors hover:bg-gray-50 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+          >
+            <svg
+              className="h-3.5 w-3.5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M2.94 5.32A2.25 2.25 0 015 4h10a2.25 2.25 0 012.06 1.32L10 9.68 2.94 5.32z" />
+              <path d="M2.75 7.08V14A2.25 2.25 0 005 16.25h10A2.25 2.25 0 0017.25 14V7.08l-6.86 4.23a.75.75 0 01-.78 0L2.75 7.08z" />
+            </svg>
+            <span className="hidden sm:inline">Feedback</span>
+          </a>
           <button
             type="button"
             onClick={copyLink}

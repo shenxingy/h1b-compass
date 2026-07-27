@@ -8,6 +8,12 @@ Enter your salary, pick your job category and wage level, and instantly see whic
 
 ![H1B Compass map and occupation coverage](public/og.png)
 
+## Feedback
+
+Found a bug or have a feature request? Email
+[shenxyalex@gmail.com](mailto:shenxyalex@gmail.com). The live tool also
+provides pre-addressed bug-report and feature-request links.
+
 ## Data
 
 - **Wages**: DOL OFLC prevailing wage database (July 2026 – June 2027)

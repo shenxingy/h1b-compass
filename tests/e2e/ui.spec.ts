@@ -72,10 +72,14 @@ test("responsive shell has no viewport overflow or header overlap", async ({ pag
     const share = document
       .querySelector('button[aria-label="Copy shareable link"]')!
       .getBoundingClientRect();
+    const feedback = document
+      .querySelector('a[aria-label="Email H1B Compass feedback"]')!
+      .getBoundingClientRect();
     return {
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       brandSearchOverlap: brand.right - search.left,
-      searchShareOverlap: search.right - share.left,
+      searchFeedbackOverlap: search.right - feedback.left,
+      feedbackShareOverlap: feedback.right - share.left,
       mapHeight: document
         .querySelector('[aria-label="Interactive prevailing wage map"]')!
         .getBoundingClientRect().height,
@@ -83,8 +87,14 @@ test("responsive shell has no viewport overflow or header overlap", async ({ pag
   });
   expect(metrics.overflow).toBeLessThanOrEqual(0);
   expect(metrics.brandSearchOverlap).toBeLessThanOrEqual(0);
-  expect(metrics.searchShareOverlap).toBeLessThanOrEqual(0);
+  expect(metrics.searchFeedbackOverlap).toBeLessThanOrEqual(0);
+  expect(metrics.feedbackShareOverlap).toBeLessThanOrEqual(0);
   expect(metrics.mapHeight).toBeGreaterThanOrEqual(200);
+  await expect(page.getByRole("link", { name: "Email H1B Compass feedback" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Email H1B Compass feedback" })).toHaveAttribute(
+    "href",
+    /mailto:shenxyalex@gmail\.com\?subject=%5BH1B%20Compass%5D%20Feedback/,
+  );
   await expect(page.getByRole("button", { name: "Copy shareable link" })).toBeVisible();
   await expect(page.locator(".leaflet-control-zoom-in")).toBeVisible();
   await expect(page.locator(".leaflet-control-zoom-out")).toBeVisible();
@@ -414,6 +424,18 @@ test("static pages and footer links remain responsive and current", async ({ pag
   await expect(page.getByRole("link", { name: "GitHub (Source)" }).last()).toHaveAttribute(
     "href",
     /github\.com/,
+  );
+  await expect(page.getByRole("link", { name: "Report a bug" }).last()).toHaveAttribute(
+    "href",
+    /mailto:shenxyalex@gmail\.com\?subject=%5BH1B%20Compass%5D%20Bug%20report/,
+  );
+  await expect(page.getByRole("link", { name: "Request a feature" }).last()).toHaveAttribute(
+    "href",
+    /mailto:shenxyalex@gmail\.com\?subject=%5BH1B%20Compass%5D%20Feature%20request/,
+  );
+  await expect(page.getByRole("link", { name: "shenxyalex@gmail.com" }).last()).toHaveAttribute(
+    "href",
+    "mailto:shenxyalex@gmail.com",
   );
 });
 

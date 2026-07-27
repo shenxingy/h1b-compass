@@ -100,6 +100,9 @@ Rules:
 - Errors are visible in both map and sidebar regions.
 - Share reports copied or failed state through visible text and an ARIA live
   region.
+- The header feedback link remains available at every viewport and opens a
+  pre-addressed email. The footer distinguishes bug reports from feature
+  requests and keeps the contact address visible.
 - Empty result lists explain which filters to adjust.
 
 ## Accessibility and Interaction Checklist
@@ -138,6 +141,7 @@ Run `npm run test:e2e` for the executable version of this checklist.
 | 2026-07-27 | Keep select popups attached above/below their trigger and hide them with the anchor | Base UI item alignment disables mouse anchor tracking, while a portal otherwise survives rail clipping and responsive collapse. |
 | 2026-07-27 | Separate environment/climate and energy shortcuts | Their occupational inclusion rules differ, and combining them obscured missing energy roles. |
 | 2026-07-27 | Label CBSA rent as a conservative HUD-area maximum | Some Census MSAs span multiple HUD FMR areas; one unlabeled “metro FMR” is not an official HUD value. |
+| 2026-07-27 | Put feedback email in both the live tool header and shared footer | The header makes contact immediate on the full-screen map; the footer provides explicit bug and feature-request paths without crowding mobile controls. |
 
 ## Current Tension
 

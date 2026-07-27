@@ -1,12 +1,17 @@
 // Server component — NO "use client" — rendered as static HTML
 
 import Link from "next/link";
+import {
+  BUG_REPORT_MAILTO,
+  FEATURE_REQUEST_MAILTO,
+  FEEDBACK_EMAIL,
+} from "@/lib/contact";
 
 export function Footer() {
   return (
     <footer className="bg-gray-50 border-t border-gray-200 py-8 px-6">
       <div className="max-w-4xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+        <div className="grid grid-cols-1 gap-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
             <p className="font-semibold text-gray-900">H1B Compass</p>
@@ -49,6 +54,40 @@ export function Footer() {
               <li>DOL OFLC Prevailing Wages (Jul 2026 — Jun 2027)</li>
               <li>BLS OEWS Wage Survey</li>
               <li>HUD FY2026 Fair Market Rents</li>
+            </ul>
+          </div>
+
+          {/* Feedback */}
+          <div>
+            <p className="font-semibold text-gray-700 mb-2">Feedback</p>
+            <p className="mb-2 text-gray-500">
+              Found a problem or have an idea? Email us directly.
+            </p>
+            <ul className="space-y-1.5 text-gray-500">
+              <li>
+                <a
+                  href={BUG_REPORT_MAILTO}
+                  className="hover:text-gray-700 transition-colors"
+                >
+                  Report a bug
+                </a>
+              </li>
+              <li>
+                <a
+                  href={FEATURE_REQUEST_MAILTO}
+                  className="hover:text-gray-700 transition-colors"
+                >
+                  Request a feature
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${FEEDBACK_EMAIL}`}
+                  className="break-words text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+                >
+                  {FEEDBACK_EMAIL}
+                </a>
+              </li>
             </ul>
           </div>
         </div>
