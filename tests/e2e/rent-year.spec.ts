@@ -7,6 +7,7 @@ import { expect, test, type Page } from "playwright/test";
 // committed catalog, so the browser is checked against the generated data.
 interface RentRecord {
   fmr_0: number;
+  fmr_1: number;
   fmr_fy: number[];
   hud_areas: { name: string; fy: number }[];
 }
@@ -23,6 +24,8 @@ const SAN_FRANCISCO = "41860"; // FY2027 only
 const OXNARD = "37100"; // FY2026 held over for the whole MSA
 const SAN_JOSE = "41940"; // held-over San Jose HMFA + FY2027 San Benito County
 const LOS_ANGELES = "31080"; // FY2027 Los Angeles HMFA + held-over Santa Ana HMFA
+const BOSTON = "14460"; // FY2027 maximum; Portsmouth-Rochester HMFA held over
+const ATLANTIC_CITY = "12100"; // studio from Cape May County, 1BR+ from Atlantic City
 
 // Studio rents, all MSAs listed regardless of salary.
 const QUERY = "/?salary=150000&level=L3&rent=true&br=0";
@@ -56,7 +59,8 @@ test("data metadata and the fixtures this spec relies on agree", () => {
   expect(heldOverFiscalYear).toBe("2026");
   expect(rentCatalog.areas[SAN_FRANCISCO].fmr_fy).toEqual([2027, 2027, 2027, 2027, 2027]);
   expect(rentCatalog.areas[OXNARD].fmr_fy).toEqual([2026, 2026, 2026, 2026, 2026]);
-  for (const msa of [SAN_JOSE, LOS_ANGELES]) {
+  expect(rentCatalog.areas[BOSTON].fmr_fy).toEqual([2027, 2027, 2027, 2027, 2027]);
+  for (const msa of [SAN_JOSE, LOS_ANGELES, BOSTON]) {
     expect(new Set(rentCatalog.areas[msa].hud_areas.map(({ fy }) => fy))).toEqual(
       new Set([2026, 2027]),
     );
@@ -103,6 +107,30 @@ test("results mark held-over and mixed-year rents and leave FY2027 rents plain",
   const losAngeles = fmrCell(page, LOS_ANGELES);
   await expect(losAngeles.getByTestId("fmr-year")).toHaveText("FY2026 · mixed");
   await expect(losAngeles).toHaveAttribute("title", /from Santa Ana-Anaheim-Irvine/);
+
+  // Mixed MSA whose value is FY2027: the badge comes from "mixed" alone.
+  const boston = fmrCell(page, BOSTON);
+  await expect(boston.getByTestId("fmr-year")).toHaveText(`FY${fiscalYear} · mixed`);
+  await expect(boston).toHaveAttribute(
+    "title",
+    "HUD FY2027 FMR; from Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area; " +
+      "this MSA mixes FY2026 and FY2027 HUD areas",
+  );
+});
+
+test("the source HUD area follows the selected bedroom count", async ({ page }) => {
+  await loadApp(page);
+  await expect(fmrCell(page, ATLANTIC_CITY)).toHaveAttribute(
+    "title",
+    "HUD FY2027 FMR; from Cape May County, NJ HUD Metro FMR Area",
+  );
+  await loadApp(page, QUERY.replace("br=0", "br=1"));
+  const oneBedroom = fmrCell(page, ATLANTIC_CITY);
+  await expect(oneBedroom).toHaveText(money(rentCatalog.areas[ATLANTIC_CITY].fmr_1));
+  await expect(oneBedroom).toHaveAttribute(
+    "title",
+    "HUD FY2027 FMR; from Atlantic City-Hammonton, NJ HUD Metro FMR Area",
+  );
 });
 
 test("CSV export carries the HUD year behind each rent", async ({ page }) => {

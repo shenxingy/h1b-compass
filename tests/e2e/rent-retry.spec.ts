@@ -150,6 +150,19 @@ for (const failure of [
         body: JSON.stringify({ areas: { [MSA]: { fmr_1: "expensive" } } }),
       }),
   },
+  {
+    name: "malformed HUD area list",
+    message: "Couldn't load rent data (invalid data).",
+    handle: (route: Route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ...rentCatalog,
+          areas: { ...rentCatalog.areas, [MSA]: { ...rentCatalog.areas[MSA], hud_areas: {} } },
+        }),
+      }),
+  },
 ]) {
   test(`${failure.name} is reported as a rent failure`, async ({ page }) => {
     await page.route(RENT_ROUTE, failure.handle);
