@@ -237,7 +237,22 @@ assert.deepEqual(
   rentMeta.omittedExceptions.map(({ listedAs }) => listedAs),
   ["ZIP Codes 03766 and 03784 in Grafton County, NH"],
 );
-assert(rentMeta.fy2027PendingReevaluation.includes("San Francisco, CA HUD Metro FMR Area"));
+// HUD's six valid requests where FY2027 is nevertheless in effect, and the
+// Grand Rapids request HUD did not count as valid (FY2027 in effect; survey
+// data may still be submitted).
+assert.deepEqual(rentMeta.fy2027PendingReevaluation, [
+  "Coos County, OR",
+  "Curry County, OR",
+  "Seattle-Bellevue, WA HUD Metro FMR Area",
+  "Yolo, CA HUD Metro FMR Area",
+  "San Francisco, CA HUD Metro FMR Area",
+  "ZIP Code 06073 in the Hartford-West Hartford-East Hartford, CT MSA",
+]);
+assert.deepEqual(
+  rentMeta.fy2027InvalidReevaluationRequests.map(({ listedAs }) => listedAs),
+  ["Grand Rapids-Wyoming, MI HUD Metro FMR Area"],
+);
+assert(rentMeta.fy2027InvalidReevaluationRequests.every(({ reason }) => reason.length > 0));
 
 // Every CBSA: contributions are well formed, the effective year is applied per
 // HUD area, and each bedroom value is the maximum of those effective values.
@@ -356,6 +371,49 @@ for (const [cbsaCode, expected] of Object.entries({
 })) {
   assert.deepEqual(cbsaRecord(cbsaCode), expected, `Effective FMR mismatch for CBSA ${cbsaCode}`);
 }
+
+// Every held-over metro area carries HUD's FY2026 (revised) values, never its
+// FY2027 values. Both rows are copied from the pinned workbooks; for San Luis
+// Obispo and Santa Maria the held-over FY2026 values are lower than FY2027.
+const HELD_OVER_VALUES = {
+  //                  [FY2026 revised (in effect)],      [FY2027 (not in effect)]
+  METRO14460MM6450: [[1601, 1677, 2194, 2693, 2941], [1489, 1600, 2093, 2494, 2813]],
+  METRO19340M19340: [[817, 928, 1143, 1498, 1819], [787, 852, 1056, 1396, 1697]],
+  METRO21500M21500: [[836, 945, 1212, 1499, 1683], [753, 851, 1091, 1350, 1564]],
+  METRO31080MM5945: [[2682, 2746, 3236, 4393, 5246], [2580, 2610, 3057, 4153, 4964]],
+  METRO31540M31540: [[1268, 1482, 1694, 2236, 2509], [1196, 1375, 1565, 2047, 2264]],
+  METRO33340M33340: [[1027, 1119, 1338, 1648, 1784], [985, 1060, 1263, 1553, 1664]],
+  METRO37100M37100: [[1998, 2250, 2693, 3652, 4240], [1827, 2035, 2424, 3287, 3816]],
+  METRO38240M38240: [[1157, 1239, 1358, 1889, 2278], [1042, 1116, 1223, 1701, 2051]],
+  METRO41940M41940: [[2621, 2982, 3483, 4602, 5010], [2458, 2778, 3272, 4396, 4688]],
+  METRO42020M42020: [[1842, 2036, 2671, 3584, 4105], [1894, 2079, 2720, 3634, 4208]],
+  METRO42200M42200: [[2459, 2746, 3124, 4075, 4647], [2479, 2711, 3106, 3990, 4557]],
+};
+assert.deepEqual(
+  Object.keys(HELD_OVER_VALUES).sort(),
+  Object.entries(expectedHeldOver).filter(([, cbsa]) => cbsa).map(([code]) => code).sort(),
+);
+for (const [code, [heldValues, currentValues]] of Object.entries(HELD_OVER_VALUES)) {
+  const cbsaCode = expectedHeldOver[code];
+  const area = rentCatalog.areas[cbsaCode].hud_areas.find((entry) => entry.code === code);
+  assert(area, `Held-over area ${code} missing from CBSA ${cbsaCode}`);
+  assert.equal(area.fy, HELD_OVER_YEAR, `${code} must be labelled FY${HELD_OVER_YEAR}`);
+  assert.deepEqual(area.fmr, heldValues, `${code} must carry its FY${HELD_OVER_YEAR} values`);
+  assert.notDeepEqual(area.fmr, currentValues, `${code} carries FY${RENT_YEAR} values`);
+}
+
+// Madison: the held-over Madison HMFA (FY2026) sets every bedroom; its three
+// county HMFAs keep FY2027.
+assert.deepEqual(cbsaRecord("31540"), {
+  fmr: [1268, 1482, 1694, 2236, 2509],
+  fmrFy: ALL_HELD,
+  hudAreas: {
+    METRO31540M31540: [2026, [1268, 1482, 1694, 2236, 2509]],
+    METRO31540N55021: [2027, [791, 868, 1136, 1573, 1623]],
+    METRO31540N55045: [2027, [798, 806, 1016, 1211, 1335]],
+    METRO31540N55049: [2027, [830, 836, 1093, 1460, 1827]],
+  },
+});
 
 // Labels: every UI/SEO rent-year claim reads lib/constants.ts, which must
 // agree with the generated metadata; owned pages must not restate a stale year.

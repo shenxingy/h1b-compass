@@ -108,6 +108,7 @@ export interface RentCatalog {
     }[];
     omittedExceptions: { listedAs: string; reason: string }[];
     fy2027PendingReevaluation: string[];
+    fy2027InvalidReevaluationRequests: { listedAs: string; reason: string }[];
     yearSummary: { currentOnly: number; heldOverOnly: number; mixed: number };
     areaCount: number;
   };
