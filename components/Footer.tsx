@@ -94,7 +94,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-gray-200 mt-6 pt-4 text-xs text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
-          <span>Last updated: July 2026</span>
+          <span>Last updated: December 2026</span>
           <span>Data period: July 2026 — June 2027</span>
           <span>
             This tool is for informational purposes only and does not constitute legal advice.
