@@ -4,8 +4,13 @@ import { useEffect, useRef } from "react";
 import type L from "leaflet";
 import type { Circle, Map as LeafletMap, GeoJSON as LeafletGeoJSON } from "leaflet";
 import type { BedroomCount, MsaGeoJSON, MsaWages, WagesData, WageLevel, RentData } from "@/lib/types";
-import { bedroomLabel, getColor, getFmr, getRentColor, isWithinRadius, formatCurrency, formatSurplus, getCentroid } from "@/lib/utils";
+import { bedroomLabel, fmrYearDetail, getColor, getFmr, getFmrYear, getRentColor, isWithinRadius, formatCurrency, formatSurplus, getCentroid } from "@/lib/utils";
 import { MAP_CENTER, MAP_ZOOM } from "@/lib/constants";
+
+/** Tooltip HTML is built as a string; escape data-derived text. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}
 
 interface Props {
   geojson: MsaGeoJSON;
@@ -206,12 +211,14 @@ export function Map({
         const name = feature.properties?.NAMELSAD ?? msaCode;
         const socWages: MsaWages | undefined = wages[msaCode]?.[socCode];
         const fmr = showRentLayer ? getFmr(rent?.[msaCode] ?? null, bedroomCount) : undefined;
+        const fmrYear = fmr != null ? getFmrYear(rent?.[msaCode] ?? null, bedroomCount) : undefined;
 
         const tooltipContent = showRentLayer
           ? (fmr != null
               ? `<div style="font-size:13px;line-height:1.6">
                   <strong>${name}</strong><br>
                   ${bedroomLabel(bedroomCount)} Fair Market Rent: <strong>${formatCurrency(fmr)}</strong>/mo
+                  ${fmrYear ? `<br><span style="font-size:12px;color:#6b7280">${escapeHtml(fmrYearDetail(fmrYear))}</span>` : ""}
                 </div>`
               : `<strong>${name}</strong><br><em>No rent data</em>`)
           : (!socWages

@@ -185,7 +185,7 @@ test("wage level, switches, origin, radius, rent, and bedroom controls update st
   await page.getByRole("combobox", { name: "Bedroom count" }).click();
   await page.getByRole("option", { name: "Studio", exact: true }).click();
   await expect(page).toHaveURL(/br=0/);
-  await expect(page.getByText("Highest HUD FY2026 area FMR (Studio)")).toBeVisible();
+  await expect(page.getByText("Highest HUD area FMR (Studio), FY2027")).toBeVisible();
   await expect(page.getByText("Fill color = highest Studio FMR in MSA")).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Studio FMR" })).toBeVisible();
 });

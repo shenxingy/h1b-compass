@@ -1,6 +1,7 @@
 // Server component — NO "use client" — rendered as static HTML
 
 import Link from "next/link";
+import { RENT_FISCAL_YEAR, RENT_HELD_OVER_FISCAL_YEAR } from "@/lib/constants";
 import {
   BUG_REPORT_MAILTO,
   FEATURE_REQUEST_MAILTO,
@@ -53,7 +54,7 @@ export function Footer() {
             <ul className="space-y-1.5 text-gray-500">
               <li>DOL OFLC Prevailing Wages (Jul 2026 — Jun 2027)</li>
               <li>BLS OEWS Wage Survey</li>
-              <li>HUD FY2026 Fair Market Rents</li>
+              <li>{`HUD FY${RENT_FISCAL_YEAR} Fair Market Rents (FY${RENT_HELD_OVER_FISCAL_YEAR} where still in effect)`}</li>
             </ul>
           </div>
 
@@ -93,7 +94,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-gray-200 mt-6 pt-4 text-xs text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
-          <span>Last updated: July 2026</span>
+          <span>Last updated: December 2026</span>
           <span>Data period: July 2026 — June 2027</span>
           <span>
             This tool is for informational purposes only and does not constitute legal advice.

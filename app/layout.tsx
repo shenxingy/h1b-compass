@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
+import { RENT_SOURCE_SUMMARY } from "@/lib/constants";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -131,7 +132,7 @@ const jsonLd = {
           name: "What data does H1B Compass use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) dataset for July 2026 through June 2027, derived from BLS OEWS survey data. Rent data uses revised HUD FY2026 Fair Market Rents, taking the highest HUD-area value within each Census MSA, and metro boundaries come from 2025 US Census CBSA files.",
+            text: `Prevailing wages come from the DOL Office of Foreign Labor Certification (OFLC) dataset for July 2026 through June 2027, derived from BLS OEWS survey data. Rent data uses ${RENT_SOURCE_SUMMARY}, taking the highest effective HUD-area value within each Census MSA, and metro boundaries come from 2025 US Census CBSA files.`,
           },
         },
         {

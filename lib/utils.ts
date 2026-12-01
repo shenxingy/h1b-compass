@@ -1,8 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { Position } from "geojson";
-import { COLOR_STOPS } from "./constants";
-import type { MsaFeature, MsaRent, MsaWages, BedroomCount, WageLevel } from "./types";
+import { COLOR_STOPS, RENT_FISCAL_YEAR, RENT_HELD_OVER_FISCAL_YEAR } from "./constants";
+import type { MsaFeature, MsaRent, MsaWages, BedroomCount, FmrYearInfo, WageLevel } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -132,7 +132,45 @@ export function getRentColor(fmr: number): string {
 /** Get FMR value from rent record for the given bedroom count. */
 export function getFmr(rent: MsaRent | null, bedroom: BedroomCount): number | undefined {
   if (!rent) return undefined;
-  return rent[`fmr_${bedroom}` as keyof MsaRent] as number | undefined;
+  return rent[`fmr_${bedroom}`];
+}
+
+/** HUD fiscal year behind the FMR shown for this bedroom count. */
+export function getFmrYear(rent: MsaRent | null, bedroom: BedroomCount): FmrYearInfo | undefined {
+  const year = rent?.fmr_fy?.[bedroom];
+  if (!rent || year == null) return undefined;
+  const areas = rent.hud_areas ?? [];
+  const mixed = new Set(areas.map((area) => area.fy)).size > 1;
+  let sourceArea: string | undefined;
+  if (areas.length > 1) {
+    const value = rent[`fmr_${bedroom}`];
+    sourceArea = areas.find((area) => area.fy === year && area.fmr[bedroom] === value)?.name;
+  }
+  return { year, mixed, ...(sourceArea ? { sourceArea } : {}) };
+}
+
+/** True when the value comes from a year other than the current HUD release. */
+export function isHeldOverYear(info: FmrYearInfo | undefined): boolean {
+  return info != null && info.year !== RENT_FISCAL_YEAR;
+}
+
+/** "HUD FY2027 FMR" or "HUD FY2026 FMR, still in effect". */
+export function fmrYearText(info: FmrYearInfo): string {
+  return isHeldOverYear(info)
+    ? `HUD FY${info.year} FMR, still in effect`
+    : `HUD FY${info.year} FMR`;
+}
+
+/** Full explanation for tooltips, titles and CSV export. */
+export function fmrYearDetail(info: FmrYearInfo): string {
+  const parts = [fmrYearText(info)];
+  if (info.sourceArea) parts.push(`from ${info.sourceArea}`);
+  if (info.mixed) {
+    parts.push(
+      `this MSA mixes FY${RENT_HELD_OVER_FISCAL_YEAR} and FY${RENT_FISCAL_YEAR} HUD areas`,
+    );
+  }
+  return parts.join("; ");
 }
 
 /** Human-readable label for a bedroom count: 0="Studio", 1="1BR", etc. */

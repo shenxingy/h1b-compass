@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import {
+  RENT_EFFECTIVE_LABEL,
+  RENT_FISCAL_YEAR,
+  RENT_HELD_OVER_FISCAL_YEAR,
+  RENT_HELD_OVER_METRO_AREA_COUNT,
+} from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "About & Methodology — H1B Compass",
@@ -118,13 +124,24 @@ export default function AboutPage() {
             </h3>
             <p className="text-gray-700 leading-relaxed">
               Rent data comes from the U.S. Department of Housing and Urban Development
-              (HUD) FY2026 Fair Market Rent (FMR) estimates, including revisions effective
-              May 21, 2026. FMRs represent the 40th
+              (HUD) Fair Market Rent (FMR) estimates in effect: FY{RENT_FISCAL_YEAR} FMRs,
+              effective {RENT_EFFECTIVE_LABEL}, except in the {RENT_HELD_OVER_METRO_AREA_COUNT}{" "}
+              metropolitan HUD areas where HUD keeps the FY{RENT_HELD_OVER_FISCAL_YEAR} FMRs
+              (including revisions effective May 21, 2026) in effect while it reevaluates
+              them, such as San Jose and Santa Ana-Anaheim-Irvine. FMRs represent the 40th
               percentile of gross rents (including utilities) for standard-quality rental
               units. HUD may divide a Census MSA into multiple FMR areas. H1B Compass
-              uses the highest published FMR for each bedroom count within that MSA as a
-              conservative comparison value; it is not an official single-area HUD
-              estimate. Studio through 4-bedroom values feed the net-surplus calculation.
+              first applies the fiscal year in effect in each HUD area, then uses the
+              highest FMR for each bedroom count within that MSA as a conservative
+              comparison value; it is not an official single-area HUD estimate. The map
+              tooltip and results list name the fiscal year behind each value and flag
+              MSAs that mix FY{RENT_HELD_OVER_FISCAL_YEAR} and FY{RENT_FISCAL_YEAR} areas.
+              Studio through 4-bedroom values feed the net-surplus calculation.
+            </p>
+            <p className="text-gray-700 leading-relaxed">
+              The values are HUD&apos;s area-wide FMRs. Some metros, such as San Jose and
+              Los Angeles, use ZIP-level Small Area FMRs for housing vouchers; those
+              ZIP-level values, and HUD&apos;s ZIP-only exceptions, are not used here.
             </p>
 
             <h3 className="text-lg font-semibold text-gray-800 mt-4">

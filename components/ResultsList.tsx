@@ -3,7 +3,14 @@
 import { useEffect } from "react";
 import type { BedroomCount, MsaResult, WageLevel } from "@/lib/types";
 import { LOTTERY_WEIGHTS } from "@/lib/constants";
-import { bedroomLabel, formatCurrency, formatSurplus, getColor } from "@/lib/utils";
+import {
+  bedroomLabel,
+  fmrYearDetail,
+  formatCurrency,
+  formatSurplus,
+  getColor,
+  isHeldOverYear,
+} from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -44,13 +51,14 @@ export function ResultsList({ results, salary, showDriveZone, showRentLayer, bed
 
   function exportCSV() {
     const headers = showRentLayer
-      ? ["MSA Name", "State", `${brLabel} FMR ($/mo)`, "Net Surplus/yr", "Lottery", "Distance (mi)", "Within Drive Zone"]
+      ? ["MSA Name", "State", `${brLabel} FMR ($/mo)`, "FMR HUD Year", "Net Surplus/yr", "Lottery", "Distance (mi)", "Within Drive Zone"]
       : ["MSA Name", "State", "Prevailing Wage", "Surplus", "Lottery", "Distance (mi)", "Within Drive Zone"];
     const rows = sorted.map((r) => {
       const lottery = r.lotteryLevel ? `${LOTTERY_WEIGHTS[r.lotteryLevel]}x (${r.lotteryLevel})` : "";
       if (showRentLayer) {
         return [
-          `"${r.name}"`, r.state, r.fmr ?? "", r.netSurplus ?? "",
+          `"${r.name}"`, r.state, r.fmr ?? "",
+          r.fmrYear ? `"${fmrYearDetail(r.fmrYear)}"` : "", r.netSurplus ?? "",
           lottery, Math.round(r.distanceMiles), r.withinDriveZone ? "Yes" : "No",
         ];
       }
@@ -138,8 +146,19 @@ export function ResultsList({ results, salary, showDriveZone, showRentLayer, bed
                 </td>
                 {showRentLayer ? (
                   <>
-                    <td className="px-3 py-2 text-right font-mono font-semibold text-gray-700 whitespace-nowrap">
+                    <td
+                      className="px-3 py-2 text-right font-mono font-semibold text-gray-700 whitespace-nowrap"
+                      title={r.fmrYear ? fmrYearDetail(r.fmrYear) : undefined}
+                    >
                       {r.fmr != null ? `${formatCurrency(r.fmr)}/mo` : "—"}
+                      {r.fmrYear && (isHeldOverYear(r.fmrYear) || r.fmrYear.mixed) && (
+                        <span
+                          data-testid="fmr-year"
+                          className="block text-[10px] font-sans font-medium text-amber-700"
+                        >
+                          {`FY${r.fmrYear.year}${r.fmrYear.mixed ? " · mixed" : ""}`}
+                        </span>
+                      )}
                     </td>
                     {hasNetSurplus && (
                       <td

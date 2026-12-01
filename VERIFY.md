@@ -81,7 +81,7 @@ corresponding behavior does not exist.
 | D2 | Source exclusions | ✅ | 11-1031 and 29-1024 explicitly excluded for incomplete L1–L4 data |
 | D3 | Wage files | ✅ | exactly 846 files; positive, monotonic L1–L4 values |
 | D4 | Metro wage mapping | ✅ | default SOC covers all 393 M1 CBSAs |
-| D5 | Rent mapping | ✅ | exactly 393 M1 CBSAs; no county/M2 leakage; conservative aggregation labeled; revised FY2026 values checked |
+| D5 | Rent mapping | ✅ | exactly 393 M1 CBSAs; no county/M2 leakage; effective HUD year applied per area before the MSA maximum (FY2027, FY2026 in 11 held-over metro areas); normal, held-over and mixed-year values and source hashes checked by `npm run test:data`; year labels checked by `tests/e2e/rent-year.spec.ts` (2026-12-01) |
 | D6 | Boundaries | ✅ | Census 2025 file with 935 features (393 M1, 542 M2) |
 | D7 | Default lottery distribution | ✅ | $110K: none 5, L1 76, L2 235, L3 69, L4 8 |
 | D8 | Generated-data joins and provenance | ✅ | `npm run test:data`; source metadata, 846 file parity, 22 groups, 393 exact wage/rent/boundary joins |
@@ -107,4 +107,5 @@ npm run build
 npm run test:data
 npm run test:e2e
 python3 -m py_compile scripts/fetch_bls.py scripts/fetch_boundaries.py scripts/fetch_fmr.py
+python3 -m unittest scripts/test_fetch_fmr.py
 ```
