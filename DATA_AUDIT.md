@@ -53,7 +53,9 @@ Result over the 393 MSAs: 382 use only FY2027 areas, 7 use only FY2026 areas,
 and 4 mix both (Boston, Los Angeles, Madison and San Jose). Areas where a
 reevaluation was requested but FY2027 is in effect (for example San Francisco
 and Seattle-Bellevue) use FY2027 values, which HUD may revise after it
-reevaluates them.
+reevaluates them. HUD also lists a Grand Rapids-Wyoming, MI request that it did
+not count as valid (not supported by agencies with at least half of the area's
+vouchers); FY2027 is in effect there, and `rent.json` records it separately.
 
 The values are HUD's area-wide FMRs. Some metros, including San Jose, Los
 Angeles and Oxnard, use ZIP-level Small Area FMRs for housing vouchers; those
