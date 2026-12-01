@@ -44,6 +44,7 @@ function isOptionalHudAreaList(value: unknown): boolean {
       value.every(
         (area) =>
           isRecord(area) &&
+          typeof area.code === "string" &&
           typeof area.name === "string" &&
           Number.isInteger(area.fy) &&
           Array.isArray(area.fmr) &&
