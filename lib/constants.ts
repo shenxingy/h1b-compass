@@ -27,6 +27,7 @@ export const RENT_FISCAL_YEAR = 2027;
 /** Fiscal year HUD keeps in effect in areas with valid reevaluation requests. */
 export const RENT_HELD_OVER_FISCAL_YEAR = 2026;
 export const RENT_EFFECTIVE_FROM = "2026-10-01";
+/** RENT_EFFECTIVE_FROM spelled out; test:data derives it from rent.json meta. */
 export const RENT_EFFECTIVE_LABEL = "October 1, 2026";
 /** Metropolitan HUD FMR areas where HUD kept the FY2026 FMRs in effect. */
 export const RENT_HELD_OVER_METRO_AREA_COUNT = 11;

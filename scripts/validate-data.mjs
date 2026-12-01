@@ -426,7 +426,16 @@ function constantValue(name) {
 assert.equal(constantValue("RENT_FISCAL_YEAR"), rentMeta.fiscalYear);
 assert.equal(constantValue("RENT_HELD_OVER_FISCAL_YEAR"), rentMeta.heldOverFiscalYear);
 assert.equal(constantValue("RENT_EFFECTIVE_FROM"), rentMeta.effectiveFrom);
-assert.equal(constantValue("RENT_EFFECTIVE_LABEL"), "October 1, 2026");
+assert.equal(
+  constantValue("RENT_EFFECTIVE_LABEL"),
+  new Date(`${rentMeta.effectiveFrom}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }),
+  "RENT_EFFECTIVE_LABEL must spell out rent.json meta.effectiveFrom",
+);
 assert.equal(
   Number(constantValue("RENT_HELD_OVER_METRO_AREA_COUNT")),
   rentMeta.heldOverAreas.filter(({ metro }) => metro).length,
