@@ -166,7 +166,18 @@ FY27_PENDING_REEVALUATION = [
     "Yolo, CA HUD Metro FMR Area",
     "San Francisco, CA HUD Metro FMR Area",
     "ZIP Code 06073 in the Hartford-West Hartford-East Hartford, CT MSA",
-    "Grand Rapids-Wyoming, MI HUD Metro FMR Area",
+]
+
+# Requests HUD received but did not count as valid; FY2027 FMRs are in effect.
+FY27_INVALID_REEVALUATION_REQUESTS = [
+    {
+        "listedAs": "Grand Rapids-Wyoming, MI HUD Metro FMR Area",
+        "reason": (
+            "Not supported by agencies representing at least half of the "
+            "vouchers in the FMR area, so FY2027 FMRs are in effect; agencies "
+            "may still submit rental survey data by January 8, 2027."
+        ),
+    },
 ]
 
 # ─── Source loading ───────────────────────────────────────────────────────────
@@ -454,6 +465,7 @@ def build_catalog(
             "heldOverAreas": held,
             "omittedExceptions": OMITTED_EXCEPTIONS,
             "fy2027PendingReevaluation": FY27_PENDING_REEVALUATION,
+            "fy2027InvalidReevaluationRequests": FY27_INVALID_REEVALUATION_REQUESTS,
             "yearSummary": year_summary(areas),
             "areaCount": len(areas),
         },

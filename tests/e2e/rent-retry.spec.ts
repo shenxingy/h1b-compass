@@ -151,7 +151,11 @@ for (const failure of [
       }),
   },
   ...[
-    { name: "invalid HUD area list", hudAreas: {} },
+    { name: "malformed HUD area list", hudAreas: {} },
+    {
+      name: "missing HUD area code",
+      hudAreas: [{ name: "Area", fy: 2027, fmr: [800, 900, 1000, 1100, 1200] }],
+    },
     {
       name: "invalid HUD area bedroom values",
       hudAreas: [{ code: "area", name: "Area", fy: 2027, fmr: null }],

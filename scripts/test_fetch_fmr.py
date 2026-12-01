@@ -76,7 +76,9 @@ def make_xlsx(sheet: str, rows: list[list], extra_sheet: str = "Field_Descriptio
         z.writestr(
             "xl/worksheets/sheet2.xml",
             f'<worksheet xmlns="{main}"><sheetData><row r="1">'
-            f'<c r="A1" t="inlineStr"><is><t>Field_Name</t></is></c></row></sheetData></worksheet>',
+            f'<c r="A1" t="inlineStr"><is><t>Field_Name</t></is></c></row>'
+            f'<row r="2"><c r="A2" t="inlineStr"><is><t>hud_area_code</t></is></c></row>'
+            "</sheetData></worksheet>",
         )
         z.writestr(
             "xl/sharedStrings.xml",
@@ -156,7 +158,7 @@ class ReadXlsxTest(unittest.TestCase):
 
     def test_reads_inline_strings_from_the_other_sheet(self):
         rows = fmr.read_xlsx_rows(make_xlsx("FY27_FMRs", FY27_ROWS), "Field_Descriptions")
-        self.assertEqual(rows, [])  # header only
+        self.assertEqual(rows, [{"Field_Name": "hud_area_code"}])
 
     def test_missing_sheet_is_an_error(self):
         with self.assertRaises(KeyError):

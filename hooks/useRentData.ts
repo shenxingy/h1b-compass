@@ -35,17 +35,22 @@ function isOptionalYearList(value: unknown): boolean {
   );
 }
 
+/** hud_areas is optional; when present every contributor needs a name, a
+ * fiscal year and one value per bedroom (the year label reads all three). */
 function isOptionalHudAreaList(value: unknown): boolean {
-  if (value === undefined) return true;
-  return Array.isArray(value) && value.every(
-    (area: unknown) =>
-      isRecord(area) &&
-      typeof area.code === "string" &&
-      typeof area.name === "string" &&
-      Number.isInteger(area.fy) &&
-      Array.isArray(area.fmr) &&
-      area.fmr.length === BEDROOM_FIELDS.length &&
-      area.fmr.every(Number.isFinite),
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.every(
+        (area) =>
+          isRecord(area) &&
+          typeof area.code === "string" &&
+          typeof area.name === "string" &&
+          Number.isInteger(area.fy) &&
+          Array.isArray(area.fmr) &&
+          area.fmr.length === BEDROOM_FIELDS.length &&
+          area.fmr.every((fmr) => Number.isFinite(fmr)),
+      ))
   );
 }
 
