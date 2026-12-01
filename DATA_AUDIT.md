@@ -16,8 +16,8 @@ applies the effective year to each HUD FMR area before taking the MSA maximum.
 | [Reevaluation-Requests-FY27-FMRs.pdf](https://www.huduser.gov/portal/datasets/fmr/fmr2027/Reevaluation-Requests-FY27-FMRs.pdf) | 57,884 | `0e1c974df9388d7273be2de3679adb855db3ed1c3e9954babd4dfdc174220062` |
 
 Scripted requests to HUD receive an empty HTTP 202 from its firewall. The three
-files were downloaded through a browser session and matched an independently
-staged copy byte for byte. `scripts/fetch_fmr.py` pins these hashes and refuses
+files were downloaded through a browser session; two separate downloads were
+byte-identical. `scripts/fetch_fmr.py` pins these hashes and refuses
 any other bytes, and regenerating from these files reproduces the committed
 `rent.json` exactly (`HUD_FMR_SOURCE_DIR=<dir> python3 -m unittest
 scripts/test_fetch_fmr.py`).
