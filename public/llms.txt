@@ -12,7 +12,7 @@
   Energy-related, and Finance, Insurance & Economics shortcuts
 - Compare 4 wage levels: L1 (17th percentile) through L4 (67th percentile)
 - Drive zone radius filter from 14 major US cities
-- HUD FY2026 Fair Market Rent overlay with net surplus calculation
+- Compare HUD rents by bedroom count and see how annual rent affects wage surplus
 - H1B lottery multiplier display (FY2027 wage-weighted system)
 - CSV export of filtered results
 - Shareable URL with all filter state preserved
@@ -26,5 +26,5 @@
 ## Data Sources
 - DOL OFLC Prevailing Wages (July 2026 — June 2027)
 - BLS Occupational Employment and Wage Statistics (OEWS)
-- HUD FY2026 Fair Market Rents, including May 2026 revisions
+- HUD FY2027 Fair Market Rents, effective October 1, 2026. HUD kept FY2026 rents in effect for designated areas under reevaluation. Each metro shows the highest applicable rent for each bedroom count across its HUD areas.
 - USCIS FY2027 wage-weighted lottery rule (February 2026)

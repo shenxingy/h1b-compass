@@ -448,6 +448,7 @@ for (const relativePath of [
   "components/Footer.tsx",
   "components/FilterPanel.tsx",
   "README.md",
+  "public/llms.txt",
 ]) {
   const text = fs.readFileSync(path.join(projectRoot, relativePath), "utf8");
   assert.doesNotMatch(
