@@ -35,6 +35,20 @@ function isOptionalYearList(value: unknown): boolean {
   );
 }
 
+function isOptionalHudAreaList(value: unknown): boolean {
+  if (value === undefined) return true;
+  return Array.isArray(value) && value.every(
+    (area: unknown) =>
+      isRecord(area) &&
+      typeof area.code === "string" &&
+      typeof area.name === "string" &&
+      Number.isInteger(area.fy) &&
+      Array.isArray(area.fmr) &&
+      area.fmr.length === BEDROOM_FIELDS.length &&
+      area.fmr.every(Number.isFinite),
+  );
+}
+
 /** Accepts any well-formed catalog, including one with no areas: missing MSAs
  * are a successful "no rent data" result, distinct from a failed load. */
 function parseRentCatalog(payload: unknown): RentData {
@@ -45,7 +59,8 @@ function parseRentCatalog(payload: unknown): RentData {
     if (
       !isRecord(entry) ||
       !BEDROOM_FIELDS.every((field) => Number.isFinite(entry[field])) ||
-      !isOptionalYearList(entry.fmr_fy)
+      !isOptionalYearList(entry.fmr_fy) ||
+      !isOptionalHudAreaList(entry.hud_areas)
     ) {
       throw new RentLoadError("invalid data");
     }
