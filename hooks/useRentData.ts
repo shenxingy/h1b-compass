@@ -25,6 +25,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** fmr_fy is optional; when present it names a fiscal year per bedroom. */
+function isOptionalYearList(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      value.length === BEDROOM_FIELDS.length &&
+      value.every((year) => Number.isInteger(year)))
+  );
+}
+
 /** Accepts any well-formed catalog, including one with no areas: missing MSAs
  * are a successful "no rent data" result, distinct from a failed load. */
 function parseRentCatalog(payload: unknown): RentData {
@@ -34,7 +44,8 @@ function parseRentCatalog(payload: unknown): RentData {
   for (const entry of Object.values(payload.areas)) {
     if (
       !isRecord(entry) ||
-      !BEDROOM_FIELDS.every((field) => Number.isFinite(entry[field]))
+      !BEDROOM_FIELDS.every((field) => Number.isFinite(entry[field])) ||
+      !isOptionalYearList(entry.fmr_fy)
     ) {
       throw new RentLoadError("invalid data");
     }

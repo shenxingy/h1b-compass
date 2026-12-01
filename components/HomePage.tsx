@@ -18,7 +18,7 @@ import {
 } from "@/lib/constants";
 import { FEEDBACK_MAILTO } from "@/lib/contact";
 import type { BedroomCount, Filters, MsaResult, WageLevel } from "@/lib/types";
-import { getFmr, getLotteryLevel, haversineDistance, getCentroid, parseState, shortName } from "@/lib/utils";
+import { getFmr, getFmrYear, getLotteryLevel, haversineDistance, getCentroid, parseState, shortName } from "@/lib/utils";
 
 const Map = dynamic(() => import("@/components/Map").then((m) => m.Map), {
   ssr: false,
@@ -145,6 +145,7 @@ export default function HomePage() {
       // Always compute rent data when available (needed for netSurplus)
       const rentEntry = rent?.[msaCode] ?? null;
       const fmr = getFmr(rentEntry, filters.bedroomCount);
+      const fmrYear = fmr != null ? getFmrYear(rentEntry, filters.bedroomCount) : undefined;
       const netSurplus = fmr != null ? surplus - fmr * 12 : undefined;
 
       // Lottery level: highest wage level where salary >= prevailing wage
@@ -159,6 +160,7 @@ export default function HomePage() {
         distanceMiles,
         withinDriveZone: distanceMiles <= filters.radiusMiles,
         ...(fmr != null ? { fmr } : {}),
+        ...(fmrYear ? { fmrYear } : {}),
         ...(netSurplus != null ? { netSurplus } : {}),
         ...(lotteryLevel ? { lotteryLevel } : {}),
       }];

@@ -1,6 +1,11 @@
 // Server component — NO "use client" — rendered as static HTML for crawlers
 
 import Link from "next/link";
+import {
+  RENT_FISCAL_YEAR,
+  RENT_HELD_OVER_FISCAL_YEAR,
+  RENT_SOURCE_SUMMARY,
+} from "@/lib/constants";
 
 export function StaticContent() {
   return (
@@ -140,10 +145,10 @@ export function StaticContent() {
               <p className="text-gray-700 leading-relaxed mt-1">
                 Prevailing wages come from the DOL Office of Foreign Labor Certification
                 (OFLC) prevailing wage dataset for July 2026 through June 2027, which is
-                derived from BLS OEWS survey data. Rent data comes from the revised HUD
-                FY2026 Fair Market Rents effective May 21, 2026. For Census MSAs that
-                contain multiple HUD FMR areas, the map shows the highest published value
-                for each bedroom count. Metro area boundaries are 2025 US Census Bureau
+                derived from BLS OEWS survey data. Rent data comes from{" "}
+                {RENT_SOURCE_SUMMARY}. For Census MSAs that contain multiple HUD FMR
+                areas, the map shows the highest effective value for each bedroom count
+                and names the fiscal year behind it. Metro area boundaries are 2025 US Census Bureau
                 CBSA shapefiles.
               </p>
             </div>
@@ -229,9 +234,9 @@ export function StaticContent() {
             </li>
             <li>
               <strong>Fair Market Rents:</strong>{" "}
-              U.S. Department of Housing and Urban Development (HUD), FY2026 Fair
-              Market Rent data, using a conservative maximum across HUD areas in
-              each Census MSA
+              U.S. Department of Housing and Urban Development (HUD), FY{RENT_FISCAL_YEAR}{" "}
+              Fair Market Rents (FY{RENT_HELD_OVER_FISCAL_YEAR} where HUD keeps them in
+              effect), using a conservative maximum across HUD areas in each Census MSA
             </li>
             <li>
               <strong>Metro Area Boundaries:</strong>{" "}

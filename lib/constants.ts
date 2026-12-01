@@ -18,6 +18,24 @@ export const LOTTERY_WEIGHTS: Record<WageLevel, number> = {
   L1: 1, L2: 2, L3: 3, L4: 4,
 };
 
+// ─── Rent data (HUD Fair Market Rents) ───────────────────────────────────────
+// One source for every rent-year label in the UI, SEO text and docs pages.
+// `npm run test:data` fails if these disagree with public/data/rent.json meta.
+
+/** Fiscal year of the HUD FMRs in effect for most areas. */
+export const RENT_FISCAL_YEAR = 2027;
+/** Fiscal year HUD keeps in effect in areas with valid reevaluation requests. */
+export const RENT_HELD_OVER_FISCAL_YEAR = 2026;
+export const RENT_EFFECTIVE_FROM = "2026-10-01";
+export const RENT_EFFECTIVE_LABEL = "October 1, 2026";
+/** Metropolitan HUD FMR areas where HUD kept the FY2026 FMRs in effect. */
+export const RENT_HELD_OVER_METRO_AREA_COUNT = 11;
+/** One-sentence description of the rent data, reused by static pages. */
+export const RENT_SOURCE_SUMMARY =
+  `HUD FY${RENT_FISCAL_YEAR} Fair Market Rents, effective ${RENT_EFFECTIVE_LABEL}, ` +
+  `except in the ${RENT_HELD_OVER_METRO_AREA_COUNT} metropolitan HUD areas where HUD keeps ` +
+  `FY${RENT_HELD_OVER_FISCAL_YEAR} FMRs in effect while it reevaluates them`;
+
 // ─── Origins ─────────────────────────────────────────────────────────────────
 
 /** Preset origin cities [lat, lon] */

@@ -63,6 +63,26 @@ export interface MsaRent {
   fmr_3: number; // 3BR
   fmr_4: number; // 4BR
   metro: number; // 1 = metro, 0 = non-metro
+  /** HUD fiscal year of the area that supplied each bedroom value (0BR..4BR). */
+  fmr_fy?: number[];
+  /** Every HUD FMR area in the MSA, with the fiscal year in effect there. */
+  hud_areas?: HudAreaRent[];
+}
+
+export interface HudAreaRent {
+  code: string;
+  name: string;
+  fy: number;
+  fmr: number[]; // 0BR..4BR
+}
+
+/** Which HUD fiscal year a displayed FMR comes from. */
+export interface FmrYearInfo {
+  year: number;
+  /** The MSA contains HUD areas on different fiscal years. */
+  mixed: boolean;
+  /** Name of the HUD area that supplied the value, when the MSA has several. */
+  sourceArea?: string;
 }
 
 export type BedroomCount = 0 | 1 | 2 | 3 | 4;
@@ -72,9 +92,23 @@ export interface RentCatalog {
   meta: {
     fiscalYear: string;
     effectiveFrom: string;
+    heldOverFiscalYear: string;
+    exceptionsAsOf: string;
     sourceUrl: string;
     sourceFile: string;
-    aggregation: "maximum_by_bedroom_across_hud_fmr_areas_within_cbsa";
+    sources: { role: string; url: string; sha256: string; bytes: number }[];
+    aggregation: "maximum_by_bedroom_across_effective_hud_fmr_areas_within_cbsa";
+    granularity: "hud_area_wide_fmr_no_zip_level_small_area_fmrs";
+    heldOverAreas: {
+      code: string;
+      name: string;
+      listedAs: string;
+      metro: boolean;
+      cbsa: string | null;
+    }[];
+    omittedExceptions: { listedAs: string; reason: string }[];
+    fy2027PendingReevaluation: string[];
+    yearSummary: { currentOnly: number; heldOverOnly: number; mixed: number };
     areaCount: number;
   };
   areas: RentData;
@@ -127,6 +161,7 @@ export interface MsaResult {
   distanceMiles: number;
   withinDriveZone: boolean;
   fmr?: number;           // Fair Market Rent for selected bedroom type (always computed when available)
+  fmrYear?: FmrYearInfo;  // HUD fiscal year behind fmr
   lotteryLevel?: WageLevel; // highest DOL wage level where salary >= prevailing wage (USCIS FY2027 weighting)
   netSurplus?: number;    // surplus - fmr*12 (annual wage surplus after rent)
 }

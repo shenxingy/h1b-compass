@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+import { RENT_SOURCE_SUMMARY } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "How to Choose Your H1B Worksite — H1B Compass Guide",
@@ -162,6 +163,7 @@ export default function GuidePage() {
               A large wage surplus means nothing if the cost of living consumes it. H1B
               Compass overlays HUD Fair Market Rent (FMR) data to calculate net surplus:
               the wage headroom remaining after accounting for annual housing costs.
+              The rent layer uses {RENT_SOURCE_SUMMARY}.
             </p>
             <p className="text-gray-700 leading-relaxed">
               For example, Metro A might have a $40,000 wage surplus but $3,000/month

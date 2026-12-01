@@ -2,7 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Ref } from "react";
-import { ORIGIN_CITIES, WAGE_LEVEL_LABELS } from "@/lib/constants";
+import {
+  ORIGIN_CITIES,
+  RENT_EFFECTIVE_LABEL,
+  RENT_FISCAL_YEAR,
+  RENT_HELD_OVER_FISCAL_YEAR,
+  RENT_HELD_OVER_METRO_AREA_COUNT,
+  WAGE_LEVEL_LABELS,
+} from "@/lib/constants";
 import type { BedroomCount, Filters, OccupationCatalog, WageLevel } from "@/lib/types";
 import { bedroomLabel, formatCurrency, RENT_COLOR_STOPS } from "@/lib/utils";
 import { OccupationPicker } from "@/components/OccupationPicker";
@@ -278,7 +285,7 @@ export function FilterPanel({
                 : "Rent data unavailable"
               : rentLoading
                 ? "Loading rent data..."
-                : `Highest HUD FY2026 area FMR (${bedroomLabel(filters.bedroomCount)})`
+                : `Highest HUD area FMR (${bedroomLabel(filters.bedroomCount)}), FY${RENT_FISCAL_YEAR}`
           }
           color="blue"
         />
@@ -339,6 +346,13 @@ export function FilterPanel({
               ? `Fill color = highest ${bedroomLabel(filters.bedroomCount)} FMR in MSA`
               : "Fill color = wage surplus"}
           </p>
+          {filters.showRentLayer && (
+            <p data-testid="rent-year-note" className="text-xs text-gray-500">
+              {`HUD FY${RENT_FISCAL_YEAR} FMRs, effective ${RENT_EFFECTIVE_LABEL}. ` +
+                `${RENT_HELD_OVER_METRO_AREA_COUNT} metro HUD areas keep FY${RENT_HELD_OVER_FISCAL_YEAR} ` +
+                `while HUD reevaluates them; those values are marked FY${RENT_HELD_OVER_FISCAL_YEAR}.`}
+            </p>
+          )}
           {(filters.showRentLayer
             ? [
                 { color: RENT_COLOR_STOPS[0].color, label: "$4,000+ / month" },
