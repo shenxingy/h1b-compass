@@ -350,7 +350,8 @@ export function FilterPanel({
             <p data-testid="rent-year-note" className="text-xs text-gray-500">
               {`HUD FY${RENT_FISCAL_YEAR} FMRs, effective ${RENT_EFFECTIVE_LABEL}. ` +
                 `${RENT_HELD_OVER_METRO_AREA_COUNT} metro HUD areas keep FY${RENT_HELD_OVER_FISCAL_YEAR} ` +
-                `while HUD reevaluates them; those values are marked FY${RENT_HELD_OVER_FISCAL_YEAR}.`}
+                `while HUD reevaluates them. Results mark those values FY${RENT_HELD_OVER_FISCAL_YEAR}, ` +
+                `and "mixed" for MSAs that combine both years.`}
             </p>
           )}
           {(filters.showRentLayer

@@ -156,7 +156,7 @@ export function ResultsList({ results, salary, showDriveZone, showRentLayer, bed
                           data-testid="fmr-year"
                           className="block text-[10px] font-sans font-medium text-amber-700"
                         >
-                          {`FY${r.fmrYear.year}${r.fmrYear.mixed ? " · mixed MSA" : ""}`}
+                          {`FY${r.fmrYear.year}${r.fmrYear.mixed ? " · mixed" : ""}`}
                         </span>
                       )}
                     </td>

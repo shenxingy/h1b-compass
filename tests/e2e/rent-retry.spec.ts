@@ -24,14 +24,14 @@ const test = base.extend<{ relevantErrors: string[] }>({
 const RENT_ROUTE = "**/data/rent.json";
 const rentCatalog = JSON.parse(
   readFileSync(path.join(process.cwd(), "public/data/rent.json"), "utf8"),
-) as { meta: unknown; areas: Record<string, { fmr_1: number }> };
+) as { meta: { fiscalYear: string }; areas: Record<string, { fmr_1: number }> };
 
 // San Francisco-Oakland-Fremont, CA: rent + wages exist; 1BR FMR from the
 // committed catalog so the test reads the real value the app should show.
 const MSA = "41860";
 const REAL_FMR = `$${rentCatalog.areas[MSA].fmr_1.toLocaleString("en-US")}/mo`;
 const QUERY = "/?salary=150000&level=L3&q=true&rent=true&br=1";
-const HEALTHY_HINT = "Highest HUD FY2026 area FMR (1BR)";
+const HEALTHY_HINT = `Highest HUD area FMR (1BR), FY${rentCatalog.meta.fiscalYear}`;
 
 async function loadApp(page: Page, url = QUERY) {
   await page.goto(url);
