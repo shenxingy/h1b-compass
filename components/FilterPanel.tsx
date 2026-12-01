@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Ref } from "react";
 import { ORIGIN_CITIES, WAGE_LEVEL_LABELS } from "@/lib/constants";
 import type { BedroomCount, Filters, OccupationCatalog, WageLevel } from "@/lib/types";
 import { bedroomLabel, formatCurrency, RENT_COLOR_STOPS } from "@/lib/utils";
@@ -22,6 +23,9 @@ interface Props {
   totalCount: number;
   occupationCatalog: OccupationCatalog;
   rentLoading?: boolean;
+  /** Short reason the rent data failed to load, or null when healthy. */
+  rentError?: string | null;
+  onRetryRent?: () => void;
 }
 
 export function FilterPanel({
@@ -31,6 +35,8 @@ export function FilterPanel({
   totalCount,
   occupationCatalog,
   rentLoading,
+  rentError,
+  onRetryRent,
 }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [localSalary, setLocalSalary] = useState(filters.salary);
@@ -48,6 +54,23 @@ export function FilterPanel({
   if (filters.radiusMiles !== prevRadius) {
     setPrevRadius(filters.radiusMiles);
     setLocalRadius(filters.radiusMiles);
+  }
+
+  // Return focus to the rent switch when a successful retry removes the
+  // focused Retry button, so keyboard users are not dropped to <body>.
+  const rentSwitchRef = useRef<HTMLButtonElement>(null);
+  const restoreRentFocusRef = useRef(false);
+  useEffect(() => {
+    if (rentError || !restoreRentFocusRef.current) return;
+    restoreRentFocusRef.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) rentSwitchRef.current?.focus();
+  }, [rentError]);
+
+  function retryRent() {
+    if (rentLoading) return;
+    restoreRentFocusRef.current = true;
+    onRetryRent?.();
   }
 
   // base-ui Slider passes a single number for single-thumb drag, number[] for keyboard
@@ -103,6 +126,11 @@ export function FilterPanel({
           <span className="text-xs bg-gray-100 rounded-full px-2.5 py-1 text-gray-600">
             {filters.wageLevel}
           </span>
+          {filters.showRentLayer && rentError && (
+            <span className="text-xs bg-red-50 rounded-full px-2.5 py-1 text-red-700">
+              Rent data unavailable
+            </span>
+          )}
         </div>
       )}
 
@@ -239,16 +267,39 @@ export function FilterPanel({
       {/* ─── Rent Layer ─────────────────────────────── */}
       <div className="pt-1 border-t border-gray-100">
         <Toggle
+          ref={rentSwitchRef}
           checked={filters.showRentLayer}
           onChange={(v) => set("showRentLayer", v)}
           label="Rent layer"
           hint={
-            rentLoading
-              ? "Loading rent data..."
-              : `Highest HUD FY2026 area FMR (${bedroomLabel(filters.bedroomCount)})`
+            rentError
+              ? rentLoading
+                ? "Retrying rent data..."
+                : "Rent data unavailable"
+              : rentLoading
+                ? "Loading rent data..."
+                : `Highest HUD FY2026 area FMR (${bedroomLabel(filters.bedroomCount)})`
           }
           color="blue"
         />
+
+        {filters.showRentLayer && rentError && (
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 py-2 pl-3 pr-2">
+            <p role="alert" className="text-xs text-red-700">
+              {rentLoading
+                ? "Retrying rent data..."
+                : `Couldn't load rent data (${rentError}).`}
+            </p>
+            <button
+              type="button"
+              onClick={retryRent}
+              aria-disabled={rentLoading || undefined}
+              className="h-8 flex-shrink-0 rounded-lg border border-red-300 bg-white px-3 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 aria-disabled:cursor-wait aria-disabled:opacity-60"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {filters.showRentLayer && (
           <div className="mt-3 ml-1 space-y-1.5">
@@ -361,12 +412,14 @@ function FilterHeader({
 // ─── Toggle ──────────────────────────────────────────────────────────────────
 
 function Toggle({
+  ref,
   checked,
   onChange,
   label,
   hint,
   color = "blue",
 }: {
+  ref?: Ref<HTMLButtonElement>;
   checked: boolean;
   onChange: (v: boolean) => void;
   label: string;
@@ -376,6 +429,7 @@ function Toggle({
   const activeColor = color === "green" ? "bg-green-600" : "bg-blue-600";
   return (
     <button
+      ref={ref}
       type="button"
       role="switch"
       aria-checked={checked}

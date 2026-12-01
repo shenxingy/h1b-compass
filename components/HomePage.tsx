@@ -60,7 +60,12 @@ export default function HomePage() {
     wageLoading,
     error,
   } = useWageData(params.soc);
-  const { rent, loading: rentLoading } = useRentData();
+  const {
+    rent,
+    loading: rentLoading,
+    error: rentError,
+    retry: retryRent,
+  } = useRentData();
   const dataLoading = loading || wageLoading || !wages;
 
   // Transient UI state: which MSA is focused (search jump)
@@ -317,6 +322,8 @@ export default function HomePage() {
               totalCount={allResults.length}
               occupationCatalog={catalog}
               rentLoading={rentLoading}
+              rentError={rentError}
+              onRetryRent={retryRent}
             />
           )}
 
