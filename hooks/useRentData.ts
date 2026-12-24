@@ -123,6 +123,8 @@ export function useRentData(): RentDataState {
   }, []);
 
   useEffect(() => {
+    // load() sets state only after its fetch has answered, never during the effect itself.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(false);
     return () => {
       // Invalidate and cancel anything in flight (unmount / StrictMode replay).

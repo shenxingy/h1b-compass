@@ -1,7 +1,40 @@
+# A merge to main puts the site live, so updates come at most two at a time,
+# once a week, and a new version waits seven days. Security updates do not wait.
 version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 2
+    groups:
+      # react and react-dom must always be on the same version.
+      react:
+        applies-to: version-updates
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      small-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    # A major version of these is started by a person: TypeScript 7 breaks the
+    # checks, and @types/node follows the Node version the site runs on.
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
