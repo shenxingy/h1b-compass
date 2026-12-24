@@ -79,6 +79,8 @@ export function useWageData(requestedSocCode: string): WageDataState {
 
     const cached = wageCache.get(resolvedSocCode);
     if (cached) {
+      // Wages fetched earlier in this visit are shown at once, without a loading state.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWages(cached);
       setWageError(null);
       setWageLoading(false);
