@@ -42,6 +42,10 @@ function occupationTrigger(page: Page) {
 async function expectSelectAttachedToTrigger(page: Page, triggerName: string) {
   const trigger = page.getByRole("combobox", { name: triggerName });
   const popup = page.locator('[data-slot="select-content"][data-open]');
+  // The menu grows from 95% while it opens, so its box is only final once its animations have ended.
+  await popup.evaluate((element) =>
+    Promise.all(element.getAnimations().map((animation) => animation.finished)),
+  );
   const [triggerBox, popupBox, side] = await Promise.all([
     trigger.boundingBox(),
     popup.boundingBox(),
