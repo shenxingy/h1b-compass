@@ -73,5 +73,5 @@ export const COLOR_STOPS = [
   { threshold: 20000, color: "#65a30d" },  // lime-600
   { threshold: 5000,  color: "#ca8a04" },  // yellow-600
   { threshold: 0,     color: "#ea580c" },  // orange-600
-  { threshold: -Infinity, color: "#dc2626" }, // red-600 — below salary
+  { threshold: -Infinity, color: "#dc2626" }, // red-600 — prevailing wage above the salary
 ] as const;

@@ -194,6 +194,17 @@ test("wage level, switches, origin, radius, rent, and bedroom controls update st
   await expect(page.getByRole("columnheader", { name: "Studio FMR" })).toBeVisible();
 });
 
+test("the legend says that red areas do not qualify", async ({ page }) => {
+  // A surplus below 0 is drawn red: the prevailing wage is higher than the salary.
+  await loadApp(page);
+  await openMobileFilters(page);
+  const legend = page.locator("div", { has: page.getByText("Fill color = wage surplus") }).last();
+  const red = legend.locator('span[style*="rgb(220, 38, 38)"]');
+  await expect(red).toHaveCount(1);
+  await expect(red.locator("xpath=..")).toHaveText("Prevailing wage above your salary");
+  await expect(page.getByText(/below your salary/i)).toHaveCount(0);
+});
+
 test("an open select tracks its visible trigger and hides with it", async ({
   page,
 }, testInfo) => {
