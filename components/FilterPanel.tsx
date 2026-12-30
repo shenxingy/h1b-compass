@@ -367,7 +367,7 @@ export function FilterPanel({
                 { color: "#65a30d", label: "$20K–$40K surplus" },
                 { color: "#ca8a04", label: "$5K–$20K surplus" },
                 { color: "#ea580c", label: "$0–$5K surplus" },
-                { color: "#dc2626", label: "Below your salary" },
+                { color: "#dc2626", label: "Prevailing wage above your salary" },
               ]
           ).map(({ color, label }) => (
             <div key={color} className="flex items-center gap-2">
